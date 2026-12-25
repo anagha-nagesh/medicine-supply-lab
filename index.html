@@ -6,7 +6,117 @@
 <title>Medicine Supply Lab</title>
 <meta name="claude:search" content="An educational simulator of medicine shortages: import FDA shortage records, project 12 months of inventory, compare reserve, dual-sourcing and contract policies, and export a policy brief. Editorial research-terminal design.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/styles.css">
+<style>
+:root{color-scheme:light;--ink:#202522;--ivory:#F5F2EB;--forest:#536B5B;--sage:#A5B3A0;--burg:#805B60;--stone:#D6D0C5;--gold:#B39A69;--gray:#E9E7E1;--mute:#5f645e;
+--serif:"Libre Baskerville",Georgia,serif;--sans:"DM Sans",Helvetica,Arial,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font:14.5px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);line-height:1.25;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:30px}h2{font-size:21px}h3{font-size:16px}h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 .8em}a{color:var(--forest)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--burg);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:.02em}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--burg);margin-bottom:8px}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--ink);color:var(--ivory);padding:22px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font:700 21px/1.15 var(--serif)}
+.brand-sub{font-size:11.5px;color:var(--sage);margin:10px 0 18px}
+.side ul{list-style:none;padding:0;margin:0}
+.side a{display:flex;gap:10px;align-items:baseline;color:var(--ivory);text-decoration:none;padding:8px 8px;border-left:2px solid transparent;font-size:13.5px}
+.side a .mono{color:var(--sage);font-size:10.5px}
+.side a:hover{background:#2d342f}.side a[aria-current=page]{border-color:var(--gold);background:#2d342f;font-weight:700}
+.mode{border-top:1px solid #454d47;margin-top:18px;padding-top:14px}.mode .mono{color:var(--sage);margin-bottom:6px}.mode .small{font-size:11.5px;margin-top:8px;color:var(--stone)}
+.side .seg{flex-direction:column}.side .seg button{color:var(--ivory);border-color:#59625b}.side .seg button[aria-pressed=true]{background:var(--ivory);color:var(--ink)}
+.banner{background:var(--gray);border-bottom:1px solid var(--gold);padding:7px 24px;font:500 11px/1.5 var(--mono);letter-spacing:.06em;position:sticky;top:0;z-index:5}
+main{padding:28px clamp(16px,3.5vw,44px);max-width:1280px;margin:0 auto}
+footer{border-top:1px solid var(--stone);padding:18px clamp(16px,3.5vw,44px);font-size:12px;color:var(--mute)}
+.legend-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.page-head{border-bottom:2px solid var(--ink);margin-bottom:22px;padding-bottom:8px}
+.lede{font-size:16px;max-width:66ch;color:#3c423d}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:26px}
+.headline{font-size:clamp(30px,4.2vw,50px);text-transform:uppercase;letter-spacing:-.01em;line-height:1.12}
+.network{width:100%;height:auto}
+.question{padding:28px 0;max-width:76ch;border-bottom:1px solid var(--stone);margin-bottom:22px}.question h2{font-style:italic;font-weight:400}
+.toc{display:grid;gap:0;margin-top:22px;border-top:1px solid var(--stone)}
+.toc button{display:grid;grid-template-columns:40px 260px 1fr;text-align:left;background:none;border:0;border-bottom:1px solid var(--stone);padding:13px 4px;cursor:pointer;align-items:baseline}
+.toc button:hover{background:var(--gray)}.toc b{font-family:var(--serif)}
+.panel{border:1px solid var(--stone);padding:18px;margin-bottom:18px;min-width:0;background:#f8f6f0}
+.panel-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--stone);margin-bottom:12px;padding-bottom:8px}.panel-head h3{margin:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font:500 10px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.05em;border:1px solid;padding:0 6px;white-space:nowrap}
+.tag-observed{background:var(--ink);color:var(--ivory);border-color:var(--ink)}.tag-calc{color:var(--forest);border-color:var(--forest)}.tag-assume{color:var(--burg);border-color:var(--burg);border-style:dashed}.tag-demo{color:#715a2e;border-color:var(--gold);background:#efe8d8}
+.note{font-size:12.5px;color:var(--mute);max-width:90ch}
+.grid{display:grid;gap:18px;align-items:start}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--stone);margin-bottom:18px}.stats.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stat{padding:12px 14px;border-right:1px solid var(--stone);border-top:3px solid transparent}.stat:last-child{border-right:0}
+.stat-label{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.stat-value{font:700 23px/1.3 var(--serif);font-variant-numeric:tabular-nums}.stat-sub{font-size:11.5px;color:var(--mute)}
+.tone-risk{border-top-color:var(--burg)}.tone-ok{border-top-color:var(--forest)}
+.btn{background:transparent;border:1px solid var(--ink);padding:7px 14px;cursor:pointer;border-radius:2px}.btn:hover{background:var(--gray)}
+.btn.primary{background:var(--ink);color:var(--ivory)}.btn.primary:hover{background:var(--forest)}.btn.small{padding:3px 9px;font-size:12px}.btn:disabled{opacity:.4;cursor:default}
+.file{position:relative;display:inline-block}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.file:focus-within{outline:2px solid var(--burg)}
+.link{background:none;border:0;padding:0;text-align:left;color:var(--forest);text-decoration:underline;cursor:pointer}
+.field{margin-bottom:11px;min-width:0}.field label{display:block;font-size:12px;font-weight:500}.unit{font-weight:400;color:var(--mute)}
+.field-row{display:flex;gap:8px;align-items:center}.field input[type=range]{flex:1;min-width:0;accent-color:var(--forest)}
+input.num{width:84px;font-family:var(--mono);font-size:12px}
+input[type=number],input[type=text],input[type=search],select{background:#fffdf8;border:1px solid var(--stone);padding:5px 7px;border-radius:2px;max-width:100%}
+.field select,.field input[type=search]{width:100%}
+input[aria-invalid=true]{border-color:var(--burg);border-width:2px}.err{color:var(--burg);font-size:11.5px}.hint{font-size:11px;color:var(--mute)}
+.alert{border:1px solid;border-left-width:4px;padding:9px 12px;margin:8px 0 14px;font-size:13px}.alert.ok{border-color:var(--forest)}.alert.bad{border-color:var(--burg);background:#f2e9e8}.alert.warn{border-color:var(--gold);background:#f1ecdf}
+.source-line{border:1px solid var(--stone);background:var(--gray);padding:8px 12px;font-size:12.5px;margin-bottom:14px}
+.filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;border-top:1px solid var(--ink);padding-top:12px}
+.table-wrap{overflow-x:auto;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;text-align:left;border-bottom:1.5px solid var(--ink);padding:5px 5px;vertical-align:bottom}
+td{border-bottom:1px solid var(--stone);padding:6px 5px;vertical-align:top}.r{text-align:right}
+tr.sel{background:#e3e7df}tr.short td{background:#f0e6e5}
+td input[type=text]{min-width:170px}td input.num{width:68px}
+.status{font:500 11px var(--mono);white-space:nowrap}.s-Current{color:var(--burg)}.s-Current:before{content:"▲ "}.s-Resolved{color:var(--forest)}.s-Resolved:before{content:"✓ "}.s-To:before{content:"■ "}
+.pager{justify-content:flex-end}
+.profile{display:grid;grid-template-columns:minmax(120px,38%) 1fr;margin:0 0 12px}.profile dt{font-size:12px;color:var(--mute);border-bottom:1px solid var(--stone);padding:4px 0}.profile dd{margin:0;border-bottom:1px solid var(--stone);padding:4px 0 4px 8px;overflow-wrap:anywhere}.missing{color:var(--mute);font-style:italic}
+.timeline{list-style:none;padding:0 0 0 16px;border-left:2px solid var(--stone);margin:14px 0}.timeline li{position:relative;padding:0 0 18px}.timeline li:before{content:"";position:absolute;left:-23px;top:5px;width:10px;height:10px;background:var(--forest);border:2px solid var(--ivory);border-radius:50%}.timeline span{display:block}
+.hbar{display:grid;grid-template-columns:minmax(90px,42%) 1fr 74px;gap:8px;align-items:center;margin-bottom:6px;font-size:12px}
+.hbar-track{background:var(--gray);height:10px}.hbar-track div{height:100%;background:var(--forest);border-radius:0 4px 4px 0;transition:width .25s}.hbar-val{font-family:var(--mono);text-align:right;font-size:11.5px}.hbar-val small{color:var(--mute)}
+.prose p{max-width:72ch}
+.workstation{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}.outputs{min-width:0}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.months input.num{width:100%}
+details summary{cursor:pointer;font-size:12.5px;margin-bottom:8px}
+.event{border:1px dashed var(--burg);padding:10px;margin-bottom:8px}
+.events>.event{display:block}
+.compare .events,.shell .panel>.events{max-width:100%}
+.seg{display:flex;gap:0;margin-bottom:12px}.seg button{background:transparent;border:1px solid var(--ink);padding:6px 12px;cursor:pointer;font-size:12.5px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--ivory)}
+.chart{margin:0 0 6px;position:relative;min-width:0;overflow:hidden}.chart svg{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;margin-bottom:4px}.legend span{display:inline-flex;gap:5px;align-items:center}
+.tick{font:10px var(--mono);fill:var(--mute)}.mark{font:10px var(--mono);fill:var(--burg)}
+.tip{position:absolute;top:30px;width:180px;background:var(--ink);color:var(--ivory);padding:7px 9px;font-size:11.5px;pointer-events:none;z-index:3}.tip div{display:flex;justify-content:space-between;gap:8px}
+.formula{font-family:var(--mono);font-size:12.5px;background:var(--gray);padding:10px 12px;margin:8px 0;border-left:3px solid var(--gold)}.formula-s{font-size:10.5px;color:var(--mute);overflow-wrap:anywhere}
+.toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.toggle{display:flex;flex-direction:column;text-align:left;gap:3px;border:1px solid var(--stone);background:transparent;padding:13px 15px;cursor:pointer}.toggle b{font-family:var(--serif)}.toggle.on{border-color:var(--burg);border-width:2px;padding:12px 14px;background:#f0e9e6}.toggle .state{font-size:12px}
+.compare{border:2px solid var(--ink);padding:22px}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.ab-col{padding:16px 18px;border:1px solid var(--stone)}.ab-B{background:var(--ink);color:var(--ivory);border-color:var(--ink)}.ab-B .kicker{color:var(--gold)}.ab-col h4{margin:0}.big{font:700 clamp(21px,2.6vw,30px)/1.4 var(--serif)}
+.ab dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:6px 0 0;font-size:13px}.ab dd{margin:0;font-family:var(--mono)}
+.good{color:var(--forest);font-weight:700}.bad-t{color:var(--burg);font-weight:700}
+.finding{border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);padding:14px 0;margin:16px 0;font:15px/1.65 var(--serif)}.finding p{max-width:76ch}
+.hhi{font:700 27px var(--serif)}.hhi small{font:11px var(--mono)}.conc .hbar{grid-template-columns:minmax(0,1fr) 46px 52px}
+.warn-text{color:var(--burg);font-weight:700}
+.article{display:grid;grid-template-columns:56px minmax(0,780px);gap:14px;border-bottom:1px solid var(--stone);padding:26px 0}.art-n{font:400 34px var(--serif);color:var(--burg)}
+.lab{border:1px solid var(--stone);background:#f8f6f0;padding:14px 16px;margin:12px 0}
+.srcs{font-size:11.5px;color:var(--mute);border-top:1px dotted var(--stone);padding-top:8px}
+.paper{max-width:840px;margin:0 auto;background:#fbfaf6;border:1px solid var(--stone);padding:clamp(20px,5vw,60px)}
+.paper>h2{border-top:1px solid var(--ink);padding-top:14px;margin-top:30px}.paper>h2 .mono{color:var(--burg);margin-right:8px}
+.paper li{margin-bottom:6px}
+.banner-inline{border-top:2px solid var(--burg);border-bottom:2px solid var(--burg);padding:6px 0;font:500 11px var(--mono)}
+.blocktag{color:var(--forest);text-transform:uppercase;margin:10px 0 4px}.url{overflow-wrap:anywhere;color:var(--mute)}
+.brief-bar{display:flex;flex-wrap:wrap;gap:10px;max-width:840px;margin:0 auto 12px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:1150px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.three{grid-template-columns:repeat(2,minmax(0,1fr))}.stats.five{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.five .stat{border-bottom:1px solid var(--stone)}}
+@media(max-width:900px){.shell{display:block}.side{position:static;height:auto;padding:14px 16px}.brand br{display:none}.brand-sub{margin:4px 0 8px}.side ul{display:flex;overflow-x:auto;gap:2px}.side a{white-space:nowrap;border-left:0;border-bottom:2px solid transparent}.side .seg{flex-direction:row}.mode{margin-top:8px;padding-top:8px}.hero,.two,.workstation,.ab{grid-template-columns:minmax(0,1fr)}.toc button{grid-template-columns:36px 1fr}.toc button span:last-child{grid-column:2}.banner{font-size:9.5px;padding:6px 16px}}
+@media(max-width:600px){.three,.four,.toggles,.filters,.stats,.stats.five{grid-template-columns:minmax(0,1fr)}.stats.five{grid-template-columns:repeat(2,minmax(0,1fr))}.article{grid-template-columns:minmax(0,1fr)}h1{font-size:24px}}
+@media print{.no-print,footer,.banner{display:none!important}.shell{display:block}body{background:#fff}main{padding:0}.paper{border:0;padding:0;max-width:none}h2{break-after:avoid}tr{break-inside:avoid}}
+</style>
 </head>
 <body>
 <div id="root"><p style="padding:24px">Loading Medicine Supply Lab… If this message stays, a required library did not load.</p></div>
@@ -15,11 +125,1337 @@
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="js/model.js"></script>
-<script src="js/data.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/brief.js"></script>
-<script src="js/pages-operations.js"></script>
-<script src="js/pages-policy.js"></script>
+<script>
+/* Medicine Supply Lab — pure calculation layer (no DOM). Tested in Node. */
+(function (root) {
+  "use strict";
+  const H = 12;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const num = (v, d) => (Number.isFinite(+v) && v !== "" && v !== null ? +v : d);
+
+  /* Inverse standard normal CDF (Acklam's rational approximation). */
+  function zFor(p) {
+    p = clamp(p, 0.5, 0.9999);
+    const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+    const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+    const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+    const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+    if (p > 0.97575) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+    const q = p - 0.5, r = q * q;
+    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+  }
+
+  function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function normals(seed, n) { const r = rng(seed), out = []; for (let i = 0; i < n; i++) out.push(Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r())); return out; }
+
+  /* Baseline forecast: level × compound trend × seasonal factor. Month t is 1-based. */
+  function baseForecast(s, t) {
+    const trend = Math.pow(1 + s.growth / 100, t - 1);
+    const season = 1 + (s.seasonAmp / 100) * Math.cos(2 * Math.PI * (t - s.seasonPeak) / 12);
+    return Math.max(0, s.base * trend * season);
+  }
+  function shockFactor(shocks, t) {
+    let f = 1;
+    for (const k of shocks || []) {
+      const i = t - k.start, n = Math.max(1, k.duration);
+      if (i < 0 || i >= n) continue;
+      const m = Math.abs(k.magnitude) / 100;
+      if (k.type === "increase") f *= 1 + m;
+      else if (k.type === "decrease") f *= Math.max(0, 1 - m);
+      else if (k.type === "spike") f *= 1 + m * (1 - Math.abs((i + 0.5) / n - 0.5) * 2 * (n > 1 ? 1 : 0));
+      else if (k.type === "extended") f *= 1 + m * Math.min(1, (i + 1) / Math.max(1, Math.ceil(n / 3)));
+    }
+    return f;
+  }
+  function demandCurve(s) {
+    const z = normals(s.seed, H);
+    return Array.from({ length: H }, (_, i) => {
+      const t = i + 1, base = baseForecast(s, t);
+      const noise = s.variation === "random" ? Math.max(0, 1 + (s.cv / 100) * z[i]) : 1;
+      const manual = 1 + num((s.manual || [])[i], 0) / 100;
+      return Math.round(base * shockFactor(s.shocks, t) * noise * Math.max(0, manual));
+    });
+  }
+
+  function safetyStock(s, periods) {
+    if (s.ssMode === "manual") return Math.max(0, num(s.ssManual, 0));
+    return Math.max(0, zFor(s.service / 100)) * (s.cv / 100) * s.base * Math.sqrt(Math.max(0, periods));
+  }
+  /* Reorder point = expected demand during lead time + safety stock (both in months). */
+  function reorderPoint(s) {
+    const L = s.lead, ltd = s.base * L, ss = safetyStock(s, L);
+    return { leadDemand: ltd, ss, rop: ltd + ss, z: zFor(s.service / 100), sigmaL: (s.cv / 100) * s.base * Math.sqrt(L) };
+  }
+
+  function hhi(shares) {
+    const v = shares.map(x => num(x, NaN)).filter(x => Number.isFinite(x) && x > 0);
+    if (!v.length) return { value: null, total: 0, normalized: false, n: 0 };
+    const total = sum(v);
+    return { value: sum(v.map(x => Math.pow(100 * x / total, 2))), total, normalized: Math.abs(total - 100) > 0.05, n: v.length };
+  }
+  function apiShares(suppliers, apis) {
+    return apis.map(a => ({ id: a.id, name: a.name, share: sum(suppliers.filter(x => x.api === a.id).map(x => num(x.share, 0))) }));
+  }
+
+  const POLICY_OFF = { buffer: false, dual: false, contract: false, quality: false };
+
+  /* Monthly periodic-review, order-up-to simulation. */
+  function simulate(s, policies, active) {
+    active = Object.assign({}, POLICY_OFF, active);
+    const B = policies.buffer, D = policies.dual, C = policies.contract;
+    const sups = (active.dual ? D.suppliers : s.suppliers).map(x => Object.assign({}, x));
+    const apis = s.apis;
+    const demand = demandCurve(s);
+    const L = Math.round(s.lead), R = Math.max(1, Math.round(s.review));
+    const ss = safetyStock(s, L + R);
+    const LEN = H + 40;
+    const pipe = Array.from({ length: LEN }, () => ({ units: 0, value: 0 }));
+    const rpipe = Array.from({ length: LEN }, () => ({ units: 0, value: 0 }));
+    for (let m = 1; m <= L; m++) { const u = baseForecast(s, m); pipe[m] = { units: u, value: u * s.unitCost }; }
+
+    let onHand = s.startInv, backlog = 0, reserve = 0, purchases = 0, contractPurch = 0;
+    const target = active.buffer ? B.months * s.base : 0;
+    if (active.buffer && B.prefilled) { reserve = target; purchases += target * s.unitCost; }
+    const reserveStart = reserve;
+    const rows = [];
+    let holding = 0, expiredUnits = 0, contractMonths = 0;
+
+    for (let t = 1; t <= H; t++) {
+      const d = demand[t - 1];
+      const cOn = active.contract && t <= C.duration;
+      if (cOn) contractMonths++;
+      const begin = onHand, reserveBegin = reserve;
+      let received = 0, ordered = 0, shipped = 0;
+      const receive = (p) => { purchases += p.value; if (cOn) contractPurch += p.value; received += p.units; };
+      receive(pipe[t]); onHand += pipe[t].units;
+      receive(rpipe[t]); reserve += rpipe[t].units;
+
+      /* supply conditions for orders placed this month */
+      const dis = (s.disruptions || []).filter(k => t >= k.start && (k.type === "exit" || t < k.start + k.duration));
+      const ready = sups.filter(x => x.share > 0 && t >= num(x.readyMonth, 1));
+      const shareReady = sum(ready.map(x => x.share));
+      const state = ready.map(x => {
+        let avail = 1, fillPts = 0, extra = 0;
+        for (const k of dis) {
+          const hit = k.target === "all" || k.target === x.id || k.target === x.api;
+          if (!hit) continue;
+          let sev = clamp(k.severity / 100, 0, 1);
+          if (k.type === "exit") avail = 0;
+          else if (k.type === "capacity" || k.type === "interruption") {
+            if (k.type === "interruption") sev = 1;
+            if (cOn) sev *= 1 - clamp(C.severityCut / 100, 0, 1);
+            avail *= 1 - sev;
+          } else if (k.type === "fill") fillPts += k.severity * (cOn ? 1 - clamp(C.stability / 100, 0, 1) : 1);
+          else if (k.type === "lead") extra += Math.round(k.severity);
+        }
+        let cap = x.capacity / 100 * s.base;
+        if (cOn) cap = Math.max(cap, C.commit / 100 * (x.share / shareReady) * s.base);
+        const fill = clamp((s.fill - fillPts + (cOn ? C.uplift : 0)) / 100, 0, 1);
+        return { x, capLeft: cap * avail, fill, lead: Math.max(0, L + num(x.leadAdd, 0) + extra), extra, alloc: x.share / shareReady };
+      });
+
+      const place = (qty, dest, fixedLead) => {
+        if (qty <= 0 || !state.length) return;
+        let short = 0;
+        const ship = (st, q) => {
+          const take = Math.min(q, st.capLeft); st.capLeft -= take;
+          const units = take * st.fill;
+          if (units <= 0) return 0;
+          const value = units * s.unitCost * (1 + num(st.x.price, 0) / 100);
+          const lead = fixedLead == null ? st.lead : fixedLead + st.extra;
+          shipped += units;
+          if (lead === 0) { receive({ units, value }); if (dest === rpipe) reserve += units; else onHand += units; }
+          else { dest[t + lead].units += units; dest[t + lead].value += value; }
+          return units;
+        };
+        for (const st of state) { const q = qty * st.alloc; short += q - ship(st, q); }
+        /* shortfall is re-offered to suppliers that still have capacity */
+        for (const st of state) { if (short <= 0.5) break; short -= ship(st, short); }
+      };
+
+      if ((t - 1) % R === 0) {
+        let cover = 0; for (let m = t; m < t + L + R; m++) cover += baseForecast(s, m);
+        const onOrder = sum(pipe.slice(t + 1).map(p => p.units));
+        const qty = Math.max(0, cover + ss - (onHand + onOrder - backlog));
+        ordered += qty; place(qty, pipe, null);
+      }
+      if (active.buffer && (t - 1) % Math.max(1, Math.round(B.freq)) === 0) {
+        const onOrder = sum(rpipe.slice(t + 1).map(p => p.units));
+        const qty = Math.max(0, target - reserve - onOrder);
+        ordered += qty; place(qty, rpipe, Math.round(B.lead));
+      }
+
+      /* reserve release */
+      let released = 0;
+      const need = d + backlog;
+      if (active.buffer && need > onHand && (d === 0 || onHand / d < B.threshold)) {
+        released = Math.min(reserve, need - onHand); reserve -= released; onHand += released;
+      }
+
+      let servedBack = 0, fulfilled = 0, unmet = 0;
+      if (s.convention === "backorder") {
+        servedBack = Math.min(backlog, onHand); onHand -= servedBack;
+        fulfilled = Math.min(d, onHand); onHand -= fulfilled;
+        unmet = d - fulfilled; backlog = backlog - servedBack + unmet;
+      } else {
+        fulfilled = Math.min(d, onHand); onHand -= fulfilled; unmet = d - fulfilled;
+      }
+      const expired = active.buffer ? reserve * (B.loss / 100) / 12 : 0;
+      reserve -= expired; expiredUnits += expired;
+      const cycleReceived = onHand + fulfilled + servedBack - begin - released;
+      holding += (begin + onHand) / 2 * s.unitCost * (s.holdRate / 100) / 12;
+      if (active.buffer) holding += (reserveBegin + reserve) / 2 * s.unitCost * (B.holdRate / 100) / 12;
+      rows.push({ t, demand: d, forecast: Math.round(baseForecast(s, t)), begin, received, cycleReceived, released, ordered, shipped, fulfilled, servedBack, unmet, backlog, end: onHand, reserve, expired, available: begin + cycleReceived + released });
+    }
+
+    const unmet = sum(rows.map(r => r.unmet)), totalDemand = sum(demand);
+    const stock = rows.filter(r => r.unmet >= 0.5);
+    const rotation = expiredUnits * s.unitCost;
+    const costs = {
+      procurement: purchases - rotation,
+      holding,
+      sourcing: active.dual ? D.qualCost + D.complexity * H : 0,
+      disruption: unmet * s.penalty,
+      rotation,
+      incentive: active.contract ? contractPurch * (C.premium + C.incentivePct) / 100 + C.qualityCost * contractMonths : 0
+    };
+    costs.total = sum([costs.procurement, costs.holding, costs.sourcing, costs.disruption, costs.rotation, costs.incentive]);
+    const hf = hhi(sups.map(x => x.share));
+    const api = apiShares(sups, apis);
+    return {
+      rows, costs, ss, suppliers: sups, apiShares: api, reserveStart,
+      firstStockout: stock.length ? stock[0].t : null,
+      stockoutMonths: stock.length,
+      unmet, totalDemand,
+      service: totalDemand ? (1 - unmet / totalDemand) * 100 : 100,
+      avgInv: sum(rows.map(r => (r.begin + r.end) / 2 + r.reserve)) / H,
+      minInv: Math.min(...rows.map(r => r.end)),
+      endInv: rows[H - 1].end + rows[H - 1].reserve,
+      hhiFinished: hf.value,
+      hhiApi: hhi(api.map(a => a.share)).value
+    };
+  }
+
+  function validate(s, p) {
+    const e = [], w = [];
+    const need = (ok, m) => { if (!ok) e.push(m); };
+    need(s.base > 0, "Average monthly demand must be above zero.");
+    need(s.startInv >= 0, "Starting inventory cannot be negative.");
+    need(s.lead >= 0 && s.lead <= 12, "Lead time must be between 0 and 12 months.");
+    need(s.fill >= 0 && s.fill <= 100, "Fill rate must be between 0 and 100%.");
+    need(s.service >= 50 && s.service < 100, "Target service level must be at least 50% and below 100%.");
+    need(s.unitCost >= 0 && s.holdRate >= 0, "Costs cannot be negative.");
+    for (const [label, list] of [["Scenario A", s.suppliers], ["Scenario B (dual sourcing)", p.dual.suppliers]]) {
+      const h = hhi(list.map(x => x.share));
+      if (h.value === null) e.push(label + ": enter at least one supplier share above zero.");
+      else if (h.normalized) w.push(label + " supplier shares total " + h.total.toFixed(1) + "%, not 100%. Shares are normalised to 100% for HHI and allocation.");
+      if (list.some(x => x.share < 0 || x.capacity < 0)) e.push(label + ": shares and capacities cannot be negative.");
+    }
+    return { errors: e, warnings: w };
+  }
+
+  /* ---------- FDA data import ---------- */
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    text = text.replace(/^\uFEFF/, "");
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && cell === "") q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (q) throw new Error("The CSV has an unclosed quotation mark.");
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    if (rows.length < 2) throw new Error("The CSV needs a header row and at least one record.");
+    const head = rows[0].map(h => h.trim());
+    return rows.slice(1).filter(r => r.some(c => c.trim() !== "")).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+  }
+
+  const ALIASES = {
+    generic: ["generic_name", "genericname", "generic name", "drug name", "active ingredient"],
+    brand: ["proprietary_name", "brand_name", "brand name", "openfda.brand_name"],
+    company: ["company_name", "companyname", "company", "manufacturer", "applicant", "openfda.manufacturer_name", "manufacturer_name"],
+    status: ["status", "shortage status", "shortage_status"],
+    updateType: ["update_type", "update type"],
+    initial: ["initial_posting_date", "initial posting date", "initial_post_date", "date first posted"],
+    updated: ["update_date", "date of update", "updated", "last updated"],
+    discontinued: ["discontinued_date", "date discontinued"],
+    reason: ["shortage_reason", "reason for shortage", "reason_for_shortage", "reason"],
+    availability: ["availability", "availability information", "estimated duration", "estimated_duration"],
+    related: ["related_info", "related information", "resolved_note"],
+    presentation: ["presentation", "presentation and availability"],
+    form: ["dosage_form", "dosage form"],
+    ndc: ["package_ndc", "ndc"],
+    category: ["therapeutic_category", "therapeutic category"]
+  };
+  function pick(raw, names) {
+    const lower = {};
+    for (const k of Object.keys(raw)) lower[k.toLowerCase().trim()] = raw[k];
+    if (raw.openfda && typeof raw.openfda === "object") for (const k of Object.keys(raw.openfda)) lower["openfda." + k] = raw.openfda[k];
+    for (const n of names) {
+      let v = lower[n];
+      if (Array.isArray(v)) v = v.join("; ");
+      if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
+    }
+    return "";
+  }
+  function parseDate(v) {
+    if (!v) return "";
+    let m, y, mo, d;
+    if ((m = v.match(/^(\d{4})-?(\d{2})-?(\d{2})/))) [, y, mo, d] = m;
+    else if ((m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) [, mo, d, y] = m;
+    else return "";
+    const dt = new Date(Date.UTC(+y, +mo - 1, +d));
+    if (dt.getUTCMonth() !== +mo - 1 || dt.getUTCDate() !== +d) return "";
+    return dt.toISOString().slice(0, 10);
+  }
+  function normStatus(s) {
+    const v = s.toLowerCase();
+    if (!v) return "Not reported";
+    if (v.includes("discontinu")) return "To be discontinued";
+    if (v.includes("resolved")) return "Resolved";
+    if (v.includes("current") || v === "in shortage" || v === "currently in shortage") return "Current";
+    return "Other / unclear";
+  }
+  function normalize(rawList) {
+    const seen = new Set(), records = [];
+    let duplicates = 0, skipped = 0;
+    for (const raw of rawList) {
+      if (!raw || typeof raw !== "object") { skipped++; continue; }
+      const g = k => pick(raw, ALIASES[k]);
+      const r = {
+        generic: g("generic"), brand: g("brand"), company: g("company"), statusRaw: g("status"), updateType: g("updateType"),
+        initialRaw: g("initial"), updatedRaw: g("updated"), discontinued: parseDate(g("discontinued")), reason: g("reason"),
+        availability: g("availability"), related: g("related"), presentation: g("presentation"), form: g("form"), ndc: g("ndc"), category: g("category")
+      };
+      if (!r.generic) { skipped++; continue; }
+      r.status = normStatus(r.statusRaw);
+      r.initial = parseDate(r.initialRaw); r.updated = parseDate(r.updatedRaw);
+      r.flags = [];
+      if (!r.company) r.flags.push("Manufacturer/applicant not reported");
+      if (!r.initial) r.flags.push(r.initialRaw ? "Initial posting date unreadable: " + r.initialRaw : "Initial posting date missing");
+      if (!r.reason) r.flags.push("Reason not reported");
+      if (r.status === "Not reported" || r.status === "Other / unclear") r.flags.push("Status missing or unrecognised");
+      if (r.status === "Current" && r.discontinued) r.flags.push("Marked current but carries a discontinuation date");
+      if (r.initial && r.updated && r.updated < r.initial) r.flags.push("Update date is earlier than initial posting date");
+      r.key = [r.generic, r.company, r.presentation, r.ndc, r.initial].join("|").toLowerCase();
+      const full = r.key + "|" + r.status + "|" + r.updated + "|" + r.reason + "|" + r.availability;
+      if (seen.has(full)) { duplicates++; continue; }
+      seen.add(full);
+      r.id = "r" + records.length;
+      records.push(r);
+    }
+    const byKey = {};
+    records.forEach(r => (byKey[r.key] = byKey[r.key] || new Set()).add(r.status));
+    records.forEach(r => { if (byKey[r.key].size > 1) r.flags.push("Same product appears with more than one status"); });
+    return { records, duplicates, skipped };
+  }
+  function parseImport(text, filename) {
+    const trimmed = text.replace(/^\uFEFF/, "").trim();
+    if (!trimmed) throw new Error("The file is empty.");
+    let list, lastUpdated = "", total = null;
+    if (trimmed[0] === "{" || trimmed[0] === "[") {
+      let j;
+      try { j = JSON.parse(trimmed); } catch (e) { throw new Error("This is not valid JSON (" + e.message + ")."); }
+      if (j.error) throw new Error("The file holds an openFDA error message, not data: " + (j.error.message || j.error.code));
+      list = Array.isArray(j) ? j : j.results;
+      if (!Array.isArray(list)) throw new Error("JSON must be an openFDA response with a 'results' array, or an array of records.");
+      lastUpdated = (j.meta && j.meta.last_updated) || "";
+      total = j.meta && j.meta.results ? j.meta.results.total : null;
+    } else if (/\.json$/i.test(filename || "")) throw new Error("This .json file does not contain JSON.");
+    else list = parseCSV(trimmed);
+    return { raw: list, lastUpdated, total };
+  }
+
+  function counts(records, fn) {
+    const m = new Map();
+    for (const r of records) { const k = fn(r); m.set(k, (m.get(k) || 0) + 1); }
+    return [...m.entries()].map(([label, value]) => ({ label, value }));
+  }
+
+  root.MSL = { H, zFor, baseForecast, demandCurve, safetyStock, reorderPoint, hhi, apiShares, simulate, validate, parseCSV, parseImport, normalize, parseDate, counts, sum };
+  if (typeof module !== "undefined") module.exports = root.MSL;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Synthetic demonstration data. Every name, number and share here is invented. */
+(function (root) {
+  "use strict";
+  const sup = (id, name, share, capacity, api, extra) => Object.assign({ id, name, share, capacity, api, leadAdd: 0, price: 0, readyMonth: 1 }, extra || {});
+  const APIS = [{ id: "api1", name: "API Source X (fictional)" }, { id: "api2", name: "API Source Y (fictional)" }, { id: "api3", name: "API Source Z (fictional)" }];
+
+  const COMMON = { base: 10000, growth: 0.5, cv: 15, variation: "none", seed: 7, seasonAmp: 0, seasonPeak: 1, manual: [], shocks: [], startInv: 18000, lead: 2, review: 1, fill: 97, service: 95, unitCost: 4.5, holdRate: 22, penalty: 12, convention: "lost", ssMode: "auto", ssManual: 4000, apis: APIS, disruptions: [] };
+  const scen = o => Object.assign({}, COMMON, o);
+  const interruption = (target, start, duration) => ({ type: "interruption", target, start, duration, severity: 100 });
+
+  const threeWay = (a, b, c) => [sup("s1", a, 70, 85, "api1"), sup("s2", b, 30, 40, "api1"), sup("s3", c, 0, 40, "api2", { leadAdd: 0, price: 8, readyMonth: 4 })];
+
+  const rec = (i, generic, company, status, reason, initial, updated, presentation, availability, form) =>
+    ({ generic_name: generic, company_name: company, status, shortage_reason: reason, initial_posting_date: initial, update_date: updated, presentation, availability, dosage_form: form, package_ndc: "DEMO-" + String(i).padStart(4, "0") });
+
+  const RECORDS = [
+    rec(1, "Demoxalin Injection", "Northbridge Labs (fictional)", "Current", "Manufacturing or quality problem", "03/14/2025", "11/02/2026", "10 mL vial, 25-count carton", "Limited availability; recovery estimate Q2 2027 (invented)", "Injection"),
+    rec(2, "Fictavir Sodium Injection", "Harbor Sterile Co. (fictional)", "Current", "Demand increase for the drug", "08/01/2025", "10/20/2026", "5 mL single-dose vial", "Allocation (invented)", "Injection"),
+    rec(3, "Samplecillin for Injection", "Meridian Generics (fictional)", "Current", "Shortage of an active ingredient", "01/09/2026", "12/01/2026", "1 g vial", "Backordered (invented)", "Powder for injection"),
+    rec(4, "Illustratine Tablets", "Cedar Point Pharma (fictional)", "Resolved", "Delay in shipping of the drug", "05/22/2024", "02/17/2025", "50 mg, bottle of 100", "Available (invented)", "Tablet"),
+    rec(5, "Exemplol Oral Solution", "Meridian Generics (fictional)", "To Be Discontinued", "Discontinuation of the manufacture of the drug", "10/03/2025", "09/30/2026", "473 mL bottle", "Supply until exhausted (invented)", "Solution"),
+    rec(6, "Placeholdine Injection", "Northbridge Labs (fictional)", "Resolved", "Regulatory delay", "11/11/2023", "06/04/2024", "2 mL ampule", "Available (invented)", "Injection"),
+    rec(7, "Mockazepam Injection", "Harbor Sterile Co. (fictional)", "Current", "", "02/27/2026", "11/15/2026", "1 mL syringe", "", "Injection"),
+    rec(8, "Testosol Ophthalmic", "", "Current", "Manufacturing or quality problem", "", "12/10/2026", "15 mL dropper bottle", "Limited availability (invented)", "Solution/drops")
+  ];
+
+  /* keyed by generic name; loaded when a demo profile is chosen */
+  const PROFILES = {
+    "Demoxalin Injection": { note: "Lead supplier stops production for three months while demand rises.", scenario: scen({ suppliers: [sup("s1", "Northbridge Labs (fictional)", 70, 90, "api1"), sup("s2", "Harbor Sterile Co. (fictional)", 30, 45, "api1")], shocks: [{ type: "increase", magnitude: 15, start: 5, duration: 5 }], disruptions: [interruption("s1", 3, 3)] }) },
+    "Fictavir Sodium Injection": { note: "Demand surge against tight capacity.", scenario: scen({ base: 6000, startInv: 10000, unitCost: 7, suppliers: [sup("s1", "Harbor Sterile Co. (fictional)", 60, 70, "api1"), sup("s2", "Cedar Point Pharma (fictional)", 40, 48, "api2")], shocks: [{ type: "extended", magnitude: 45, start: 3, duration: 9 }] }) },
+    "Samplecillin for Injection": { note: "A shared ingredient source is cut for four months. Two finished-dose suppliers do not help.", scenario: scen({ base: 14000, startInv: 24000, unitCost: 2.2, penalty: 8, suppliers: [sup("s1", "Meridian Generics (fictional)", 55, 75, "api1"), sup("s2", "Northbridge Labs (fictional)", 45, 65, "api1")], disruptions: [{ type: "capacity", target: "api1", start: 2, duration: 4, severity: 75 }] }) },
+    "Illustratine Tablets": { note: "Shipping delays stretch lead time.", scenario: scen({ base: 30000, startInv: 45000, unitCost: 0.6, lead: 1, penalty: 2, suppliers: [sup("s1", "Cedar Point Pharma (fictional)", 100, 140, "api2")], disruptions: [{ type: "lead", target: "all", start: 3, duration: 3, severity: 2 }] }) },
+    "Exemplol Oral Solution": { note: "One of two suppliers exits the market.", scenario: scen({ base: 4000, startInv: 7000, unitCost: 9, suppliers: [sup("s1", "Meridian Generics (fictional)", 50, 65, "api2"), sup("s2", "Cedar Point Pharma (fictional)", 50, 65, "api3")], disruptions: [{ type: "exit", target: "s1", start: 4, duration: 12, severity: 100 }] }) },
+    "Placeholdine Injection": { note: "Fill rate falls after a regulatory delay.", scenario: scen({ base: 2500, startInv: 4200, unitCost: 14, penalty: 40, suppliers: [sup("s1", "Northbridge Labs (fictional)", 100, 120, "api1")], disruptions: [{ type: "fill", target: "all", start: 2, duration: 6, severity: 40 }] }) },
+    "Mockazepam Injection": { note: "Seasonal demand with a short spike.", scenario: scen({ base: 5000, startInv: 8500, seasonAmp: 20, seasonPeak: 7, suppliers: [sup("s1", "Harbor Sterile Co. (fictional)", 80, 105, "api3"), sup("s2", "Meridian Generics (fictional)", 20, 30, "api1")], shocks: [{ type: "spike", magnitude: 70, start: 6, duration: 3 }] }) },
+    "Testosol Ophthalmic": { note: "Stable conditions: the model shows no stockout.", scenario: scen({ base: 3000, startInv: 6500, suppliers: [sup("s1", "Fictional supplier A", 60, 90, "api2"), sup("s2", "Fictional supplier B", 40, 70, "api3")] }) }
+  };
+
+  function policiesFor(s) {
+    const names = Object.fromEntries(s.suppliers.map(x => [x.id, x.name]));
+    const n = s.suppliers.length;
+    const dualSups = n >= 2
+      ? [sup("s1", names.s1, 55, s.suppliers[0].capacity, s.suppliers[0].api), sup("s2", names.s2, 25, s.suppliers[1].capacity, s.suppliers[1].api), sup("s3", "New qualified source (hypothetical)", 20, 50, "api2", { price: 8, readyMonth: 4 })]
+      : [sup("s1", names.s1, 70, s.suppliers[0].capacity, s.suppliers[0].api), sup("s3", "New qualified source (hypothetical)", 30, 60, "api3", { price: 8, readyMonth: 4 })];
+    return {
+      buffer: { months: 1.5, freq: 2, holdRate: 22, loss: 8, threshold: 1, lead: 3, prefilled: true },
+      dual: { qualCost: 25000, complexity: 1500, suppliers: dualSups },
+      contract: { duration: 12, uplift: 2, incentivePct: 2, commit: 110, qualityCost: 2000, premium: 5, severityCut: 30, stability: 50 }
+    };
+  }
+
+  root.MSLDEMO = { RECORDS, PROFILES, policiesFor, APIS, sup };
+  if (typeof module !== "undefined") module.exports = root.MSLDEMO;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Shared components and SVG charts. */
+(function () {
+  "use strict";
+  const { useState, useRef, useEffect } = React;
+  const html = htm.bind(React.createElement);
+
+  const INK = "#202522", FOREST = "#536B5B", BURG = "#805B60", GOLD = "#8F7443", SAGE = "#A5B3A0", STONE = "#D6D0C5", MUTE = "#6B6F69";
+  const fmt = (v, d = 0) => v === null || v === undefined || !Number.isFinite(v) ? "n/a" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const money = v => (v < 0 ? "-$" : "$") + fmt(Math.abs(Math.round(v)));
+  const short = v => { const a = Math.abs(v); return a >= 1e6 ? fmt(v / 1e6, 1) + "M" : a >= 1e3 ? fmt(v / 1e3, Math.round(v) % 1000 ? 1 : 0) + "k" : fmt(v, a < 10 && v % 1 ? 1 : 0); };
+
+  const TAGS = { observed: ["■", "Observed public data"], calc: ["ƒ", "Calculated metric"], assume: ["◇", "Modeled assumption"], demo: ["△", "Illustrative demo data"] };
+  const Tag = ({ k }) => html`<span className=${"tag tag-" + k}><span aria-hidden="true">${TAGS[k][0]}</span> ${TAGS[k][1]}</span>`;
+
+  const Head = ({ kicker, title, children }) => html`<header className="page-head"><div className="kicker">${kicker}</div><h1>${title}</h1>${children && html`<p className="lede">${children}</p>`}</header>`;
+  const Panel = ({ title, tags, children, className, note }) => html`<section className=${"panel " + (className || "")}>
+    ${(title || tags) && html`<div className="panel-head">${title && html`<h3>${title}</h3>`}<div className="tags">${(tags || []).map(t => html`<${Tag} key=${t} k=${t}/>`)}</div></div>`}
+    ${note && html`<p className="note">${note}</p>`}${children}</section>`;
+  const Stat = ({ label, value, sub, tone }) => html`<div className=${"stat " + (tone ? "tone-" + tone : "")}><div className="stat-label">${label}</div><div className="stat-value">${value}</div>${sub && html`<div className="stat-sub">${sub}</div>`}</div>`;
+
+  let uid = 0;
+  function Num({ label, value, onChange, min = 0, max = 100, step = 1, unit, slider = true, hint }) {
+    const [id] = useState(() => "n" + ++uid);
+    const [text, setText] = useState(String(value));
+    useEffect(() => { if (+text !== value) setText(String(value)); }, [value]);
+    const commit = t => { setText(t); if (t !== "" && Number.isFinite(+t) && +t >= min && +t <= max) onChange(+t); };
+    const bad = text === "" || !(+text >= min && +text <= max);
+    return html`<div className="field">
+      <label htmlFor=${id}>${label}${unit && html`<span className="unit"> (${unit})</span>`}</label>
+      <div className="field-row">
+        ${slider && html`<input type="range" aria-label=${label + " slider"} min=${min} max=${max} step=${step} value=${value} onChange=${e => commit(e.target.value)}/>`}
+        <input id=${id} className="num" type="number" min=${min} max=${max} step=${step} value=${text} aria-invalid=${bad} onChange=${e => commit(e.target.value)} onBlur=${() => setText(String(value))}/>
+      </div>
+      ${bad && html`<div className="err">Enter a value from ${min} to ${max}. The last valid value is still in use.</div>`}
+      ${hint && html`<div className="hint">${hint}</div>`}
+    </div>`;
+  }
+  function Select({ label, value, onChange, options }) {
+    const [id] = useState(() => "s" + ++uid);
+    return html`<div className="field"><label htmlFor=${id}>${label}</label><select id=${id} value=${value} onChange=${e => onChange(e.target.value)}>${options.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return html`<option key=${v} value=${v}>${l}</option>`; })}</select></div>`;
+  }
+  const Table = ({ head, rows, numeric = [], caption, rowClass }) => html`<div className="table-wrap"><table>
+    ${caption && html`<caption>${caption}</caption>`}
+    <thead><tr>${head.map((h, i) => html`<th key=${i} className=${numeric.includes(i) ? "r" : ""}>${h}</th>`)}</tr></thead>
+    <tbody>${rows.map((r, j) => html`<tr key=${j} className=${rowClass ? rowClass(j) : ""}>${r.map((c, i) => html`<td key=${i} className=${numeric.includes(i) ? "r" : ""}>${c}</td>`)}</tr>`)}</tbody></table></div>`;
+
+  function useWidth() {
+    const ref = useRef(null); const [w, setW] = useState(680);
+    useEffect(() => { if (!ref.current) return; const ro = new ResizeObserver(e => setW(Math.max(260, e[0].contentRect.width))); ro.observe(ref.current); return () => ro.disconnect(); }, []);
+    return [ref, w];
+  }
+  const niceMax = v => { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; };
+
+  /* series: {name, values, color, dash, width}; bars: same shape drawn as grouped columns */
+  function Chart({ labels, series = [], bars = [], height = 250, marks = [], yFmt = short, title, xTitle }) {
+    const [ref, w] = useWidth(); const [hi, setHi] = useState(null);
+    const all = series.concat(bars), m = { l: 46, r: 12, t: 16, b: 24 };
+    const n = labels.length, iw = w - m.l - m.r, ih = height - m.t - m.b;
+    const top = Math.max(0, ...all.flatMap(s => s.values));
+    const max = top <= 4 && all.every(s => s.values.every(Number.isInteger)) ? 4 : niceMax(top);
+    const band = iw / n, x = i => m.l + band * (i + 0.5), y = v => m.t + ih * (1 - v / max);
+    const bw = Math.min(20, (band - 6) / Math.max(1, bars.length) - 2);
+    const move = e => { const r = e.currentTarget.getBoundingClientRect(); setHi(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left - m.l) / band)))); };
+    return html`<figure className="chart" ref=${ref}>
+      <div className="legend">${all.map(s => html`<span key=${s.name}><svg width="22" height="10" aria-hidden="true">${bars.includes(s) ? html`<rect x="5" width="10" height="10" rx="2" fill=${s.color}/>` : html`<line x1="0" y1="5" x2="22" y2="5" stroke=${s.color} strokeWidth="2.5" strokeDasharray=${s.dash || ""}/>`}</svg>${s.name}</span>`)}</div>
+      <svg width=${w} height=${height} role="img" aria-label=${title} onPointerMove=${move} onPointerLeave=${() => setHi(null)}>
+        ${marks.map((k, i) => html`<g key=${"m" + i}><rect x=${x(k.i) - band / 2} y=${m.t} width=${band} height=${ih} fill=${BURG} opacity="0.11"/><text x=${x(k.i)} y=${m.t - 4} textAnchor="middle" className="mark">${k.label}</text></g>`)}
+        ${[0, 0.25, 0.5, 0.75, 1].map(f => html`<g key=${f}><line x1=${m.l} x2=${w - m.r} y1=${y(max * f)} y2=${y(max * f)} stroke=${STONE} strokeWidth="1"/><text x=${m.l - 6} y=${y(max * f) + 3} textAnchor="end" className="tick">${yFmt(max * f)}</text></g>`)}
+        ${labels.map((l, i) => (w > 520 || i % 2 === 0) && html`<text key=${i} x=${x(i)} y=${height - 8} textAnchor="middle" className="tick">${l}</text>`)}
+        ${hi !== null && html`<line x1=${x(hi)} x2=${x(hi)} y1=${m.t} y2=${m.t + ih} stroke=${INK} strokeWidth="1" opacity="0.4"/>`}
+        ${bars.map((s, j) => s.values.map((v, i) => v > 0 && html`<rect key=${j + "-" + i} x=${x(i) - (bars.length * (bw + 2)) / 2 + j * (bw + 2)} y=${y(v)} width=${Math.max(2, bw)} height=${Math.max(1, m.t + ih - y(v))} rx="2" fill=${s.color}/>`))}
+        ${series.map(s => html`<polyline key=${s.name} fill="none" stroke=${s.color} strokeWidth=${s.width || 2} strokeDasharray=${s.dash || ""} strokeLinejoin="round" points=${s.values.map((v, i) => x(i) + "," + y(v)).join(" ")}/>`)}
+        ${hi !== null && series.map(s => html`<circle key=${"c" + s.name} cx=${x(hi)} cy=${y(s.values[hi])} r="4" fill=${s.color} stroke="#F5F2EB" strokeWidth="2"/>`)}
+      </svg>
+      ${hi !== null && html`<div className="tip" style=${{ left: Math.min(Math.max(x(hi) + 10, 0), w - 180) }}><b>${xTitle ? xTitle + " " : ""}${labels[hi]}</b>${all.map(s => html`<div key=${s.name}><span>${s.name}</span><span>${fmt(s.values[hi])}</span></div>`)}</div>`}
+    </figure>`;
+  }
+
+  function HBars({ data, total, empty = "No values to show." }) {
+    if (!data.length) return html`<p className="note">${empty}</p>`;
+    const max = Math.max(...data.map(d => d.value));
+    return html`<div className="hbars">${data.map(d => html`<div key=${d.label} className="hbar" title=${d.label + ": " + d.value}>
+      <div className="hbar-label">${d.label}</div>
+      <div className="hbar-track"><div style=${{ width: (100 * d.value / max) + "%" }}></div></div>
+      <div className="hbar-val">${fmt(d.value)}${total ? html` <small>${fmt(100 * d.value / total, 1)}%</small>` : ""}</div>
+    </div>`)}</div>`;
+  }
+
+  window.UI = { html, fmt, money, short, Tag, Head, Panel, Stat, Num, Select, Table, Chart, HBars, INK, FOREST, BURG, GOLD, SAGE, STONE, MUTE };
+})();
+
+</script>
+<script>
+/* Brief and report content, generated from the current record and scenario; plus PDF export. */
+(function () {
+  "use strict";
+  const { fmt, money } = window.UI;
+  const M = window.MSL;
+
+  const SOURCES = {
+    openfda: ["openFDA Drug Shortages API", "https://open.fda.gov/apis/drug/drugshortages/"],
+    download: ["openFDA Drug Shortages download page", "https://open.fda.gov/apis/drug/drugshortages/download/"],
+    faq: ["FDA: Frequently asked questions about drug shortages", "https://www.fda.gov/drugs/drug-shortages/frequently-asked-questions-about-drug-shortages"],
+    role: ["FDA: Supply chain, FDA's role", "https://www.fda.gov/emergency-preparedness-and-response/supply-chain/supply-chain-fdas-role"],
+    task: ["FDA Drug Shortages Task Force (2019): Root Causes and Potential Solutions", "https://www.fda.gov/drugs/drug-shortages/report-drug-shortages-root-causes-and-potential-solutions"],
+    taskpdf: ["Task Force report, full text (PDF)", "https://fda.gov/media/131130/download"],
+    partb: ["CMS: Part B drugs and biologicals", "https://www.cms.gov/cms-guide-medical-technology-companies-and-other-interested-parties/payment/part-b-drugs"],
+    partbov: ["CMS: Part B drug payment limits overview (PDF)", "https://www.cms.gov/files/document/part-b-drug-payment-limits-overview.pdf"],
+    aspfiles: ["CMS: ASP pricing files", "https://www.cms.gov/medicare/payment/part-b-drugs/asp-pricing-files"],
+    ful: ["Medicaid.gov: Federal Upper Limit", "https://www.medicaid.gov/medicaid/prescription-drugs/federal-upper-limit"],
+    pricing: ["Medicaid.gov: Pharmacy pricing", "https://www.medicaid.gov/medicaid/prescription-drugs/pharmacy-pricing"],
+    cfr: ["42 CFR 447.514: Upper limits for multiple source drugs", "https://www.law.cornell.edu/cfr/text/42/447.514"],
+    sns: ["42 U.S.C. 247d-6b: Strategic National Stockpile", "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section247d-6b"],
+    ylr: ["Yurukoglu, Liebman & Ridley (2017), The Role of Government Reimbursement in Drug Shortages, AEJ: Economic Policy 9(2)", "https://www.aeaweb.org/articles?id=10.1257/pol.20160035"],
+    usp: ["RAPS (June 2026), summary of the USP 2025 Annual Drug Shortage Report", "https://www.raps.org/resource/usp-drug-shortages-declined-in-2025-but-are-lasting-longer.html"]
+  };
+
+  const stockText = r => r.firstStockout ? "Month " + r.firstStockout : "No modeled stockout during planning horizon";
+  const hhiText = v => v === null ? "Insufficient data" : fmt(v);
+
+  function variants(s, p, active) {
+    return [
+      ["Baseline", M.simulate(s, p, {}), {}],
+      ["Buffer inventory", M.simulate(s, p, { buffer: true }), { buffer: true }],
+      ["Dual sourcing", M.simulate(s, p, { dual: true }), { dual: true }],
+      ["Resilience contract", M.simulate(s, p, { contract: true }), { contract: true }],
+      ["Scenario B (selected mix)", M.simulate(s, p, active), active]
+    ];
+  }
+
+  const POLICY_TEXT = {
+    buffer: { name: "a targeted buffer reserve", barrier: "Needs funding, storage, rotation discipline and agreed release rules.", risk: "Expiry and obsolescence; a reserve can hide an underlying capacity problem and delay its repair." },
+    dual: { name: "qualifying an additional supply source", barrier: "Qualification takes time and money, and regulatory approvals for a new source can be lengthy.", risk: "Splitting volume can weaken each supplier's economics; a second source sharing an ingredient supplier adds little." },
+    contract: { name: "reliability-based purchasing contracts", barrier: "Buyers need usable information on facility quality and must agree to pay a premium.", risk: "Higher expenditure, less flexibility, and dependence on a limited set of approved sources." }
+  };
+
+  function recommendations(s, p, active) {
+    const [base, ...rest] = variants(s, p, active);
+    const b = base[1];
+    return ["buffer", "dual", "contract"].map((k, i) => {
+      const r = rest[i][1], cut = b.unmet - r.unmet, extra = r.costs.total - b.costs.total;
+      const spend = (r.costs.total - r.costs.disruption) - (b.costs.total - b.costs.disruption);
+      let verdict, text;
+      if (b.unmet < 0.5) { verdict = "Not supported"; text = "The baseline shows no unmet demand, so the model gives no service reason to adopt " + POLICY_TEXT[k].name + " under these assumptions."; }
+      else if (cut < 0.01 * b.unmet) { verdict = "Not supported"; text = "Do not adopt " + POLICY_TEXT[k].name + " on this evidence: unmet demand changes by less than 1% (" + fmt(cut) + " units)."; }
+      else if (extra <= 0) { verdict = "Supported, with assumptions"; text = "Evaluate " + POLICY_TEXT[k].name + ": it cuts modeled unmet demand by " + fmt(cut) + " units (" + fmt(100 * cut / b.unmet) + "%) and total modeled cost falls by " + money(-extra) + ". That saving depends on the $" + s.penalty + " per-unit disruption proxy; direct spending changes by " + money(spend) + "."; }
+      else { verdict = "Trade-off"; text = "Consider " + POLICY_TEXT[k].name + " only if the service gain is worth it: unmet demand falls by " + fmt(cut) + " units (" + fmt(100 * cut / b.unmet) + "%) while total modeled cost rises by " + money(extra) + "."; }
+      return { key: k, verdict, text, barrier: POLICY_TEXT[k].barrier, risk: POLICY_TEXT[k].risk, cut, extra };
+    });
+  }
+
+  function effectiveness(a, b, active, s) {
+    const on = [active.buffer && "buffer inventory", active.dual && "dual sourcing", active.contract && "resilience contracting"].filter(Boolean);
+    if (!on.length) return ["No intervention is switched on, so Scenario B equals Scenario A."];
+    const out = [];
+    const du = a.unmet - b.unmet, dc = b.costs.total - a.costs.total, dh = b.costs.holding - a.costs.holding;
+    const list = on.join(" + ");
+    if (a.unmet < 0.5 && b.unmet < 0.5) out.push("Under the selected assumptions neither scenario has unmet demand. " + list + " changes total modeled cost by " + money(dc) + " without a service gain.");
+    else if (du > 0.5) out.push("Under the selected assumptions, " + list + " reduces modeled unmet demand by " + fmt(du) + " units (" + fmt(100 * du / a.unmet) + "%) and " + (dc > 0 ? "raises" : "lowers") + " total modeled cost by " + money(Math.abs(dc)) + ".");
+    else if (du < -0.5) out.push("Under the selected assumptions, " + list + " increases modeled unmet demand by " + fmt(-du) + " units. Check new-source timing, capacity and allocation.");
+    else out.push("Under the selected assumptions, " + list + " leaves modeled unmet demand unchanged and changes total cost by " + money(dc) + ".");
+    if (Math.abs(dh) >= 1) out.push("Holding cost " + (dh > 0 ? "increases" : "decreases") + " by " + money(Math.abs(dh)) + ".");
+    const ds = (b.costs.total - b.costs.disruption) - (a.costs.total - a.costs.disruption);
+    if (du > 0.5 && ds > 0) out.push("Excluding the disruption proxy, direct spending rises by " + money(ds) + ", or " + money(ds / du) + " per unit of unmet demand avoided. The proxy is set at " + money(s.penalty) + " per unit.");
+    if (active.dual && a.hhiApi !== null && b.hhiApi !== null) out.push("Finished-dose HHI moves from " + fmt(a.hhiFinished) + " to " + fmt(b.hhiFinished) + "; API HHI from " + fmt(a.hhiApi) + " to " + fmt(b.hhiApi) + ". Lower concentration does not by itself guarantee fewer shortages.");
+    return out;
+  }
+
+  function recordLines(rec, meta) {
+    if (!rec) return [["Record", "No shortage record selected"]];
+    return [["Generic name", rec.generic], ["Manufacturer / applicant", rec.company || "Not reported"], ["Status in this dataset", rec.status + (rec.statusRaw && rec.statusRaw !== rec.status ? " (" + rec.statusRaw + ")" : "")],
+      ["Reported reason", rec.reason || "Not reported"], ["Presentation", rec.presentation || "Not reported"], ["Initial posting date", rec.initial || "Not reported"], ["Last update date", rec.updated || "Not reported"],
+      ["Availability information", rec.availability || "Not reported"], ["Source", meta.source], ["Dataset last updated", meta.lastUpdated || "Not stated in file"], ["Retrieved / imported", meta.retrieved || "Built in"]];
+  }
+
+  /* Blocks: {h}, {p}, {table:{head,rows}}, {list}, {tag} */
+  function buildBrief(ctx) {
+    const { s, p, active, rec, meta, mode } = ctx;
+    const vs = variants(s, p, active), a = vs[0][1], b = vs[4][1], recs = recommendations(s, p, active);
+    const demo = mode === "demo";
+    const rp = M.reorderPoint(s);
+    const out = [];
+    const H = h => out.push({ h }), P = x => out.push({ p: x }), T = (head, rows) => out.push({ table: { head, rows } }), L = list => out.push({ list }), G = tag => out.push({ tag });
+
+    H("1. Executive summary");
+    P("Policy question: how can demand planning, procurement strategy and public policy reduce vulnerability to essential medicine shortages?");
+    P("Modeled vulnerability: " + (a.firstStockout ? "the baseline first runs short in month " + a.firstStockout + ", with " + a.stockoutMonths + " shortage month(s) and " + fmt(a.unmet) + " units of unmet demand (" + fmt(a.service, 1) + "% modeled service level)." : "the baseline has no modeled stockout during the 12-month planning horizon."));
+    L(effectiveness(a, b, active, s));
+    if (!demo) P("The planning and supplier inputs below are hypothetical. They are not FDA data and do not describe the named product or manufacturer.");
+
+    H("2. Shortage context");
+    G(demo ? "Illustrative demo data (fictional record)" : "Observed public data (manufacturer-reported fields are not independently verified measurements)");
+    T(["Field", "Value"], recordLines(rec, meta));
+    P("A reported reason is not necessarily a complete causal explanation of the supply chain.");
+
+    H("3. Demand planning findings");
+    G("Modeled assumptions");
+    T(["Assumption", "Value"], [["Average monthly demand", fmt(s.base) + " units"], ["Monthly trend", s.growth + "%"], ["Demand variability (CV)", s.cv + "%"], ["Seasonal amplitude", s.seasonAmp + "%"], ["Demand shocks", s.shocks.length ? s.shocks.map(k => k.type + " " + k.magnitude + "% from M" + k.start + " for " + k.duration).join("; ") : "None"], ["Supply disruptions (hypothetical)", s.disruptions.length ? s.disruptions.map(k => k.type + " on " + targetName(k.target, s, p) + " from M" + k.start + (k.type === "exit" ? "" : " for " + k.duration) + (k.type === "lead" ? " (+" + k.severity + " mo)" : k.type === "capacity" || k.type === "fill" ? " (" + k.severity + "%)" : "")).join("; ") : "None"], ["Starting inventory", fmt(s.startInv)], ["Lead time / review period", s.lead + " / " + s.review + " months"], ["Supplier fill rate", s.fill + "%"], ["Target service level", s.service + "%"]]);
+    G("Calculated from those assumptions");
+    T(["Month", "Demand", "Received", "Unmet", "Ending inventory"], b.rows.map((r, i) => ["M" + r.t, fmt(r.demand), "A " + fmt(a.rows[i].received) + " / B " + fmt(r.received), "A " + fmt(a.rows[i].unmet) + " / B " + fmt(r.unmet), "A " + fmt(a.rows[i].end) + " / B " + fmt(r.end)]));
+    P("Safety stock for the reorder point: " + fmt(rp.ss) + " units; reorder point: " + fmt(rp.rop) + " units (" + fmt(rp.leadDemand) + " lead-time demand plus safety stock). The projection protects lead time plus review period with " + fmt(a.ss) + " units of safety stock.");
+
+    H("4. Supplier risk");
+    G(demo ? "Illustrative demo allocations; HHI calculated" : "Hypothetical allocations (insufficient public data for actual shares); HHI calculated");
+    for (const [label, r] of [["Scenario A", a], ["Scenario B", b]]) {
+      T([label + " finished-dose supplier", "Share", "API source"], r.suppliers.filter(x => x.share > 0).map(x => [x.name, x.share + "%", (s.apis.find(q => q.id === x.api) || {}).name || "Not set"]));
+      P(label + ": finished-dose HHI " + hhiText(r.hhiFinished) + "; API HHI " + hhiText(r.hhiApi) + " (0 to 10,000 scale).");
+    }
+    P("Data limitation: FDA shortage records do not provide market shares, production capacity or API dependencies.");
+
+    H("5. Policy comparison");
+    G("Calculated from modeled assumptions");
+    T(["Scenario", "First stockout", "Months short", "Unmet units", "Service", "Total cost"], vs.map(([n, r]) => [n, r.firstStockout ? "M" + r.firstStockout : "None", fmt(r.stockoutMonths), fmt(r.unmet), fmt(r.service, 1) + "%", money(r.costs.total)]));
+
+    H("6. Cost and service trade-offs");
+    const C = [["Procurement", "procurement"], ["Holding", "holding"], ["Sourcing / qualification", "sourcing"], ["Disruption proxy", "disruption"], ["Reserve expiry", "rotation"], ["Policy incentives", "incentive"], ["Total", "total"]];
+    T(["Component", "Scenario A", "Scenario B"], C.map(([n, k]) => [n, money(a.costs[k]), money(b.costs[k])]).concat([["Unmet demand (units)", fmt(a.unmet), fmt(b.unmet)], ["Service level", fmt(a.service, 1) + "%", fmt(b.service, 1) + "%"]]));
+    P("The disruption proxy is an economic placeholder per unmet unit. It does not value patient health or human life.");
+
+    H("7. Policy recommendations");
+    P("Each recommendation below follows from the single-policy model runs. It applies only to these assumptions.");
+    recs.forEach((r, i) => { P((i + 1) + ". [" + r.verdict + "] " + r.text); L(["Implementation barrier: " + r.barrier, "Unintended consequence: " + r.risk]); });
+    P("Research-based next step (not a model output): improve visibility into upstream ingredient and facility dependencies before relying on any supplier-concentration estimate.");
+
+    H("8. Sources and methodology");
+    L(["Demand(t) = base x (1+trend)^(t-1) x seasonal factor x shock factor x variation.",
+      "Monthly periodic review, order-up-to level = forecast over lead time + review period + safety stock. Unmet demand is " + (s.convention === "lost" ? "lost (not carried forward)." : "backordered and served first from later supply."),
+      "Safety stock = z(service level) x monthly standard deviation x square root of protection months (or a manual value).",
+      "HHI = sum of squared supplier percentage shares. Service level = 1 - unmet demand / total demand.",
+      "Total cost = procurement + holding + sourcing + disruption proxy + reserve expiry + policy incentives."]);
+    out.push({ links: ["openfda", "faq", "role", "task", "partb", "ful", "cfr", "sns", "ylr"].map(k => SOURCES[k]) });
+    return out;
+  }
+  function targetName(t, s, p) {
+    if (t === "all") return "all suppliers";
+    const x = s.suppliers.concat(p.dual.suppliers).find(q => q.id === t) || s.apis.find(q => q.id === t);
+    return x ? x.name : t;
+  }
+
+  const clean = t => String(t).replace(/[–—−]/g, "-").replace(/→/g, "->").replace(/≈/g, "~").replace(/×/g, "x").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\xFF\n]/g, "?");
+
+  function toPDF(blocks, title, banner) {
+    const doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter" });
+    const W = 612, M0 = 54, width = W - 2 * M0; let y = 60;
+    const space = h => { if (y + h > 740) { doc.addPage(); y = 60; } };
+    const text = (t, size, o = {}) => {
+      doc.setFont(o.font || "helvetica", o.style || "normal"); doc.setFontSize(size); doc.setTextColor(...(o.color || [32, 37, 34]));
+      for (const line of doc.splitTextToSize(clean(t), width - (o.indent || 0))) { space(size * 1.35); doc.text(line, M0 + (o.indent || 0), y); y += size * 1.35; }
+    };
+    text("MEDICINE SUPPLY LAB | POLICY BRIEF", 8, { color: [128, 91, 96], style: "bold" }); y += 8;
+    text(title, 18, { font: "times", style: "bold" }); y += 4;
+    text(banner, 8.5, { color: [128, 91, 96], style: "bold" }); y += 6;
+    for (const b of blocks) {
+      if (b.h) { y += 10; space(60); text(b.h, 13, { font: "times", style: "bold" }); doc.setDrawColor(214, 208, 197); doc.line(M0, y - 9, W - M0, y - 9); y += 6; }
+      else if (b.p) { text(b.p, 10); y += 4; }
+      else if (b.tag) { text(b.tag.toUpperCase(), 8, { color: [83, 107, 91], style: "bold" }); y += 2; }
+      else if (b.list) { for (const i of b.list) text("- " + i, 10, { indent: 10 }); y += 4; }
+      else if (b.links) { for (const [n, u] of b.links) { text(n, 9); text(u, 8, { color: [83, 107, 91] }); y += 2; } }
+      else if (b.table) {
+        const { head, rows } = b.table, n = head.length;
+        const fr = n === 2 ? [0.34, 0.66] : n === 3 ? [0.46, 0.2, 0.34] : n === 5 ? [0.09, 0.13, 0.26, 0.23, 0.29] : n === 6 ? [0.29, 0.13, 0.13, 0.15, 0.12, 0.18] : head.map(() => 1 / n);
+        const draw = (cells, bold) => {
+          doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(8.5); doc.setTextColor(32, 37, 34);
+          const lines = cells.map((c, i) => doc.splitTextToSize(clean(c), width * fr[i] - 6));
+          const h = Math.max(...lines.map(l => l.length)) * 10.5 + 5;
+          space(h); let x = M0;
+          lines.forEach((l, i) => { doc.text(l, x, y); x += width * fr[i]; });
+          y += h; doc.setDrawColor(214, 208, 197); doc.line(M0, y - 9, W - M0, y - 9);
+        };
+        space(40); draw(head, true); rows.forEach(r => draw(r, false)); y += 4;
+      }
+    }
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setFont("helvetica", "normal"); doc.setTextColor(107, 111, 105); doc.text("Educational simulation. Not clinical guidance or a procurement instruction. Page " + i + " of " + pages, M0, 766); }
+    return doc.output("blob");
+  }
+
+  window.BRIEF = { SOURCES, variants, recommendations, effectiveness, buildBrief, toPDF, stockText, hhiText, recordLines, targetName };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  const { useState, useEffect, useMemo, useRef, Fragment } = React;
+  const { html, fmt, money, Tag, Head, Panel, Stat, Num, Select, Table, Chart, HBars, FOREST, BURG, GOLD, INK } = window.UI;
+  const M = window.MSL, DEMO = window.MSLDEMO, B = window.BRIEF, SRC = B.SOURCES;
+  const MONTHS = Array.from({ length: 12 }, (_, i) => "M" + (i + 1));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const DEMO_RECS = M.normalize(DEMO.RECORDS).records;
+  const DEMO_META = { source: "Built-in synthetic demonstration dataset (fictional)", lastUpdated: "", retrieved: "" };
+  const KEY = "msl-v1";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const Ext = ({ k, children }) => html`<a href=${SRC[k][1]} target="_blank" rel="noopener noreferrer">${children || SRC[k][0]}</a>`;
+
+  function initial() {
+    const name = DEMO_RECS[0].generic, s = clone(DEMO.PROFILES[name].scenario);
+    const base = { mode: "demo", selected: { demo: "r0", fda: null }, s, p: DEMO.policiesFor(s), active: { buffer: true, dual: false, contract: false }, hypoOk: false };
+    const saved = (window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.st) || load();
+    if (saved && saved.s && saved.p && saved.s.suppliers && saved.s.apis) return Object.assign(base, saved);
+    return base;
+  }
+
+  /* ---------------- Overview ---------------- */
+  function Network() {
+    const node = (x, y, label, c, dash) => html`<g key=${label}><circle cx=${x} cy=${y} r="13" fill="#F5F2EB" stroke=${c} strokeWidth="2" strokeDasharray=${dash || ""}/><text x=${x} y=${y + 29} textAnchor="middle" className="tick">${label}</text></g>`;
+    const line = (a, b, c, d, col, dash) => html`<line x1=${a} y1=${b} x2=${c} y2=${d} stroke=${col} strokeWidth="1.5" strokeDasharray=${dash || ""}/>`;
+    return html`<svg viewBox="0 0 520 260" className="network" role="img" aria-label="Schematic supply network: one ingredient source feeds two finished-dose suppliers, a second source is not yet connected">
+      ${line(70, 90, 210, 60, BURG)}${line(70, 90, 210, 170, BURG)}${line(70, 200, 210, 170, GOLD, "4 5")}
+      ${line(210, 60, 350, 118, FOREST)}${line(210, 170, 350, 118, FOREST)}${line(350, 118, 465, 70, INK)}${line(350, 118, 465, 180, INK)}
+      ${node(70, 90, "API source X", BURG)}${node(70, 200, "API source Y", GOLD, "3 3")}${node(210, 60, "Finished dose 1", FOREST)}${node(210, 170, "Finished dose 2", FOREST)}
+      ${node(350, 118, "Distribution", INK)}${node(465, 70, "Hospital", INK)}${node(465, 180, "Pharmacy", INK)}
+      <text x="70" y="55" textAnchor="middle" className="mark">shared dependency</text></svg>`;
+  }
+  function Overview({ go, sims }) {
+    const [a, b] = sims;
+    return html`<${Fragment}>
+      <div className="hero">
+        <div><div className="kicker">Medicine Supply Lab</div><h1 className="headline">When supply fails, what should policy do?</h1>
+          <p className="lede">An interactive exploration of pharmaceutical demand planning, procurement resilience, and government intervention.</p>
+          <p><button className="btn primary" onClick=${() => go("simulator")}>Open the policy simulator</button> <button className="btn" onClick=${() => go("intelligence")}>Explore shortage records</button></p></div>
+        <${Network}/>
+      </div>
+      <div className="question"><span className="kicker">Research question</span><h2>How can demand planning, procurement strategy, and public policy reduce vulnerability to essential medicine shortages?</h2>
+        <p>The working thesis: shortages are not only inventory problems. Manufacturing capacity, supplier concentration, economic incentives, purchasing practice and regulation also matter. No single factor is assumed to cause a shortage.</p></div>
+      <div className="stats">
+        <${Stat} label="Current scenario, no intervention" value=${a.firstStockout ? "Short from M" + a.firstStockout : "No stockout"} sub=${fmt(a.unmet) + " units unmet in 12 months"} tone=${a.unmet > 0.5 ? "risk" : "ok"}/>
+        <${Stat} label="With selected intervention" value=${b.firstStockout ? "Short from M" + b.firstStockout : "No stockout"} sub=${fmt(b.unmet) + " units unmet"} tone=${b.unmet > 0.5 ? "risk" : "ok"}/>
+        <${Stat} label="Modeled cost difference" value=${money(b.costs.total - a.costs.total)} sub="B minus A, including disruption proxy"/>
+      </div>
+      <div className="toc">${[["intelligence", "01", "Shortage Intelligence", "FDA records, status, reasons and timelines"], ["planner", "02", "Demand & Inventory Planner", "Twelve-month projection, safety stock, service trade-offs"], ["simulator", "03", "Supply Resilience Simulator", "Concentration and three policy interventions"], ["policy", "04", "Policy & Regulatory Analysis", "CMS, Medicaid, FDA and the national stockpile"], ["research", "05", "Research & Executive Brief", "Report and exportable brief"]].map(([k, n, t, d]) => html`<button key=${k} onClick=${() => go(k)}><span className="mono">${n}</span><b>${t}</b><span>${d}</span></button>`)}</div>
+    <//>`;
+  }
+
+  /* ---------------- 01 Intelligence ---------------- */
+  function Importer({ st, set, fda, setFda }) {
+    const [msg, setMsg] = useState(null), [busy, setBusy] = useState(false);
+    const accept = (raws, meta) => {
+      const n = M.normalize(raws);
+      if (!n.records.length) throw new Error("No usable records: no row has a generic name. Expected openFDA field names such as generic_name, company_name and status.");
+      const asOf = (meta.lastUpdated || meta.retrieved).slice(0, 10);
+      const history = Object.assign({}, fda && fda.history);
+      for (const r of n.records) { const h = (history[r.key] || []).filter(x => x.asOf !== asOf); h.push({ asOf, status: r.status, updated: r.updated }); history[r.key] = h.sort((x, y) => x.asOf.localeCompare(y.asOf)); }
+      const next = { records: n.records, meta, history, duplicates: n.duplicates, skipped: n.skipped };
+      setFda(next);
+      set({ mode: "fda", selected: Object.assign({}, st.selected, { fda: n.records[0].id }), hypoOk: false });
+      const stored = save(KEY + "-fda", next);
+      const partial = meta.total && n.records.length + n.duplicates + n.skipped < meta.total;
+      setMsg({ ok: true, text: "Imported " + fmt(n.records.length) + " records. " + n.duplicates + " exact duplicate(s) removed; " + n.skipped + " row(s) without a generic name skipped." + (partial ? " This file holds only part of the " + fmt(meta.total) + " records the API reports. Counts describe the file only." : "") + (stored ? "" : " The dataset is too large to save in this browser, so re-import it after a reload.") });
+    };
+    const onFiles = async e => {
+      const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
+      setBusy(true); setMsg(null);
+      try {
+        let raw = [], lastUpdated = "", total = null, names = [];
+        for (const f of files) {
+          const items = [];
+          if (/\.zip$/i.test(f.name)) {
+            if (!window.JSZip) throw new Error("Zip support did not load. Unzip the file and upload the .json inside.");
+            const z = await window.JSZip.loadAsync(f);
+            for (const n of Object.keys(z.files)) if (/\.(json|csv)$/i.test(n)) items.push([n, await z.files[n].async("string")]);
+            if (!items.length) throw new Error("The zip holds no JSON or CSV file.");
+          } else if (/\.(json|csv)$/i.test(f.name)) items.push([f.name, await f.text()]);
+          else throw new Error(f.name + ": upload a .json, .csv or .zip file.");
+          for (const [n, t] of items) { const p = M.parseImport(t, n); raw = raw.concat(p.raw); if (p.lastUpdated > lastUpdated) lastUpdated = p.lastUpdated; if (p.total) total = p.total; names.push(n); }
+        }
+        accept(raw, { source: "Uploaded FDA export: " + names.join(", "), lastUpdated, total, retrieved: new Date().toISOString().slice(0, 10) });
+      } catch (err) { setMsg({ ok: false, text: err.message }); }
+      setBusy(false);
+    };
+    const refresh = async () => {
+      setBusy(true); setMsg(null);
+      try {
+        let skip = 0, total = Infinity, raw = [], lastUpdated = "";
+        while (skip < total && skip < 25000) {
+          const res = await fetch("https://api.fda.gov/drug/shortages.json?limit=100&skip=" + skip);
+          if (!res.ok) throw new Error("The API answered with status " + res.status);
+          const j = await res.json();
+          total = j.meta.results.total; lastUpdated = j.meta.last_updated || lastUpdated; raw = raw.concat(j.results); skip += 100;
+        }
+        accept(raw, { source: "openFDA Drug Shortages API (live refresh)", lastUpdated, total, retrieved: new Date().toISOString().slice(0, 10) });
+      } catch (err) { setMsg({ ok: false, text: "Live refresh is unavailable (" + err.message + "). Hosted preview pages block outside requests. Download the file from the openFDA download page and upload it here; the current data is unchanged." }); }
+      setBusy(false);
+    };
+    return html`<${Panel} title="Load FDA data" className="importer">
+      <p className="note">Get the file from the <${Ext} k="download">openFDA download page<//> (zipped JSON), then upload it here. JSON, CSV and zip all work. It stays in your browser.</p>
+      <div className="row"><label className="btn primary file">Upload FDA file<input type="file" multiple accept=".json,.csv,.zip" onChange=${onFiles}/></label>
+        <button className="btn" disabled=${busy} onClick=${refresh}>${busy ? "Working…" : "Refresh from openFDA"}</button></div>
+      ${msg && html`<div className=${"alert " + (msg.ok ? "ok" : "bad")} role="status">${msg.ok ? "✓ " : "! "}${msg.text}</div>`}
+    <//>`;
+  }
+
+  function Intelligence({ st, set, records, meta, rec, fda, setFda, go }) {
+    const demo = st.mode === "demo";
+    const [f, setF] = useState({ q: "", company: "", status: "", reason: "", year: "", pres: "" });
+    const [page, setPage] = useState(0);
+    const up = k => v => { setF(Object.assign({}, f, { [k]: v })); setPage(0); };
+    const opts = fn => [["", "All"]].concat([...new Set(records.map(fn))].sort().map(v => [v, v]));
+    const co = r => r.company || "Not reported", rs = r => r.reason || "Not reported", yr = r => r.initial ? r.initial.slice(0, 4) : "Not reported";
+    const filtered = records.filter(r => (!f.q || r.generic.toLowerCase().includes(f.q.toLowerCase())) && (!f.company || co(r) === f.company) && (!f.status || r.status === f.status) && (!f.reason || rs(r) === f.reason) && (!f.year || yr(r) === f.year) && (!f.pres || r.presentation.toLowerCase().includes(f.pres.toLowerCase())));
+    const pages = Math.max(1, Math.ceil(filtered.length / 10)), pg = Math.min(page, pages - 1);
+    const count = s => filtered.filter(r => r.status === s).length;
+    const sorted = fn => M.counts(filtered, fn).sort((a, b) => b.value - a.value);
+    const reasons = sorted(rs), years = M.counts(filtered, yr).sort((a, b) => a.label.localeCompare(b.label));
+    const choose = id => set({ selected: Object.assign({}, st.selected, { [st.mode]: id }), hypoOk: false });
+    const loadDemo = () => { const p = DEMO.PROFILES[rec.generic]; const s = clone(p.scenario); set({ s, p: DEMO.policiesFor(s) }); go("planner"); };
+    const hist = rec && fda && !demo ? (fda.history[rec.key] || []) : [];
+    const events = rec ? [rec.initial && ["Initial posting", rec.initial], rec.updated && ["Last update in this dataset", rec.updated], rec.discontinued && ["Discontinuation date", rec.discontinued]].filter(Boolean) : [];
+    const span = events.map(e => Date.parse(e[1])), lo = Math.min(...span), hiS = Math.max(...span);
+    return html`<${Fragment}>
+      <${Head} kicker="01 · Regulatory research terminal" title="Shortage Intelligence">Browse shortage records, their reported reasons and dates. FDA assesses a shortage on national supply and demand, and many fields come from manufacturers. See the <${Ext} k="faq">FDA shortage FAQ<//>.<//>
+      <div className="source-line"><${Tag} k=${demo ? "demo" : "observed"}/> <b>Source:</b> ${meta.source} · <b>Dataset last updated:</b> ${meta.lastUpdated || (demo ? "not applicable" : "not stated in the file")} · <b>Imported:</b> ${meta.retrieved || "built in"}</div>
+      <${Importer} st=${st} set=${set} fda=${fda} setFda=${setFda}/>
+      <div className="filters">
+        <div className="field"><label htmlFor="fq">Generic name</label><input id="fq" type="search" value=${f.q} onChange=${e => up("q")(e.target.value)}/></div>
+        <${Select} label="Manufacturer" value=${f.company} onChange=${up("company")} options=${opts(co)}/>
+        <${Select} label="Status" value=${f.status} onChange=${up("status")} options=${opts(r => r.status)}/>
+        <${Select} label="Reason" value=${f.reason} onChange=${up("reason")} options=${opts(rs)}/>
+        <${Select} label="Posting year" value=${f.year} onChange=${up("year")} options=${opts(yr)}/>
+        <div className="field"><label htmlFor="fp">Presentation</label><input id="fp" type="search" value=${f.pres} onChange=${e => up("pres")(e.target.value)}/></div>
+      </div>
+      <p className="note">Counts below describe the ${fmt(filtered.length)} record(s) matching the filters, out of ${fmt(records.length)}. A record is a product presentation, so one shortage can produce several records.</p>
+      <div className="stats five">
+        <${Stat} label="Shortage records" value=${fmt(filtered.length)}/>
+        <${Stat} label="Marked current" value=${fmt(count("Current"))} tone="risk"/>
+        <${Stat} label="Marked resolved" value=${fmt(count("Resolved"))} tone="ok"/>
+        <${Stat} label="To be discontinued" value=${fmt(count("To be discontinued"))}/>
+        <${Stat} label="Manufacturers named" value=${fmt(new Set(filtered.filter(r => r.company).map(r => r.company)).size)} sub=${filtered.filter(r => !r.company).length + " record(s) name none"}/>
+      </div>
+      <div className="grid two">
+        <${Panel} title="Reported shortage reasons" tags=${[demo ? "demo" : "observed", "calc"]}><${HBars} data=${reasons.slice(0, 12)} total=${filtered.length}/>${reasons.length > 12 && html`<p className="note">${reasons.length - 12} less frequent reason values not shown.</p>`}<//>
+        <${Panel} title="Records by initial posting year" tags=${[demo ? "demo" : "observed", "calc"]}>${years.length ? html`<${Chart} title="Records by initial posting year" labels=${years.map(y => y.label === "Not reported" ? "n/r" : y.label)} bars=${[{ name: "Records", values: years.map(y => y.value), color: FOREST }]} height=${220}/>` : html`<p className="note">No records match.</p>`}<p className="note">Years reflect records present in this dataset, not every shortage that began that year.</p><//>
+      </div>
+      <${Panel} title="Select a record">
+        <${Table} head=${["Generic name", "Manufacturer / applicant", "Status", "Posted", "Reason"]} rowClass=${i => rec && filtered[pg * 10 + i].id === rec.id ? "sel" : ""}
+          rows=${filtered.slice(pg * 10, pg * 10 + 10).map(r => [html`<button className="link" aria-pressed=${rec && r.id === rec.id} onClick=${() => choose(r.id)}>${r.generic}</button>`, co(r), html`<span className=${"status s-" + r.status.split(" ")[0]}>${r.status}</span>`, r.initial || "Not reported", rs(r)])}/>
+        ${!filtered.length && html`<p className="note">No records match these filters.</p>`}
+        <div className="row pager"><button className="btn" disabled=${pg === 0} onClick=${() => setPage(pg - 1)}>Previous</button><span className="mono">Page ${pg + 1} of ${pages}</span><button className="btn" disabled=${pg >= pages - 1} onClick=${() => setPage(pg + 1)}>Next</button></div>
+      <//>
+      ${rec && html`<div className="grid two">
+        <${Panel} title=${"Profile: " + rec.generic} tags=${[demo ? "demo" : "observed"]}>
+          <dl className="profile">${[["Brand name", rec.brand], ["Manufacturer / applicant", rec.company], ["Presentation", rec.presentation], ["Dosage form", rec.form], ["Package NDC", rec.ndc], ["Therapeutic category", rec.category], ["Shortage status", rec.status], ["Initial posting date", rec.initial], ["Last update date", rec.updated], ["FDA-listed reason", rec.reason], ["Availability / duration information", rec.availability], ["Related information", rec.related]].map(([k, v]) => html`<${Fragment} key=${k}><dt>${k}</dt><dd className=${v ? "" : "missing"}>${v || "Not reported"}</dd><//>`)}</dl>
+          ${rec.flags.length > 0 && html`<div className="alert bad">! Data quality: ${rec.flags.join("; ")}.</div>`}
+          <p className="note">${demo ? "This record is fictional, so it has no FDA page." : html`Check the current status in the <a href="https://www.fda.gov/drugshortages" target="_blank" rel="noopener noreferrer">FDA drug shortages pages</a>. This snapshot may be out of date.`}</p>
+          <div className="row">${demo ? html`<button className="btn primary" onClick=${loadDemo}>Load this demo profile into the planner</button>` : html`<button className="btn primary" onClick=${() => { set({ hypoOk: true }); go("simulator"); }}>Build a hypothetical scenario for this record</button>`}</div>
+          ${demo ? html`<p className="note">${DEMO.PROFILES[rec.generic].note}</p>` : html`<p className="note">FDA records carry no demand, inventory, cost or market-share data. Supplier concentration for this product: <b>insufficient data</b>.</p>`}
+        <//>
+        <${Panel} title="Shortage history" tags=${[demo ? "demo" : "observed"]}>
+          <p className="note"><b>What this shows:</b> the dates recorded on this entry. It does not show that the shortage was continuous between them.</p>
+          ${events.length ? html`<ol className="timeline">${events.sort((a, b) => a[1].localeCompare(b[1])).map(([l, d]) => html`<li key=${l} style=${{ "--pos": hiS > lo ? (Date.parse(d) - lo) / (hiS - lo) : 0 }}><span className="mono">${d}</span><b>${l}</b></li>`)}</ol>` : html`<p>No usable dates on this record, so no timeline is drawn.</p>`}
+          ${!demo && html`<h4>Status observations across your imports</h4>${hist.length ? html`<${Table} head=${["Dataset date", "Status", "Record update date"]} rows=${hist.map(h => [h.asOf, h.status, h.updated || "Not reported"])}/>` : null}<p className="note">Each row is an actual observation from a file you loaded. Import newer exports over time to build a history.</p>`}
+        <//>
+      </div>`}
+      <${Panel} title="Reading the reason field" className="prose">
+        <p>A shortage can come from several interacting causes: a quality failure at one plant, too little spare capacity elsewhere, a thin margin that discourages investment, and a slow route to approve alternatives. The reason on a record is one reported factor. It is not a full causal account of the supply chain.</p>
+        <p>The <${Ext} k="task">2019 Task Force report<//> traced root causes to weak incentives for less profitable drugs, a market that does not reward mature quality management, and logistical and regulatory barriers to recovery.</p>
+      <//>
+    <//>`;
+  }
+
+  /* ---------------- shared controls ---------------- */
+  const SHOCKS = [["increase", "Demand increase"], ["decrease", "Demand decrease"], ["spike", "Temporary spike"], ["extended", "Extended disruption"]];
+  const DIS = [["capacity", "Supplier capacity reduction"], ["exit", "Supplier exit"], ["lead", "Extended lead time"], ["interruption", "Manufacturing interruption"], ["fill", "Reduced fill rate"]];
+  function Events({ kind, st, setS }) {
+    const s = st.s, key = kind === "shock" ? "shocks" : "disruptions", list = s[key];
+    const up = (i, patch) => setS({ [key]: list.map((x, j) => j === i ? Object.assign({}, x, patch) : x) });
+    const add = () => setS({ [key]: list.concat(kind === "shock" ? { type: "increase", magnitude: 20, start: 4, duration: 4 } : { type: "capacity", target: s.suppliers[0].id, start: 4, duration: 3, severity: 50 }) });
+    const seen = {}; const targets = [["all", "All suppliers"]].concat(s.suppliers.concat(st.p.dual.suppliers).filter(x => !seen[x.id] && (seen[x.id] = 1)).map(x => [x.id, x.name]), s.apis.map(a => [a.id, a.name]));
+    return html`<div className="events">
+      ${list.map((k, i) => html`<div className="event" key=${i}>
+        <${Select} label=${kind === "shock" ? "Shock type" : "Hypothetical disruption"} value=${k.type} onChange=${v => up(i, { type: v, severity: v === "lead" ? 2 : 50 })} options=${kind === "shock" ? SHOCKS : DIS}/>
+        ${kind !== "shock" && html`<${Select} label="Affects" value=${k.target} onChange=${v => up(i, { target: v })} options=${targets}/>`}
+        ${kind === "shock" && html`<${Num} label="Size" unit="%" value=${k.magnitude} min=${0} max=${kind === "shock" && k.type === "decrease" ? 100 : 200} step=${5} onChange=${v => up(i, { magnitude: v })}/>`}
+        ${kind !== "shock" && (k.type === "capacity" || k.type === "fill") && html`<${Num} label=${k.type === "fill" ? "Fill-rate drop" : "Capacity lost"} unit=${k.type === "fill" ? "points" : "%"} value=${k.severity} min=${0} max=${100} step=${5} onChange=${v => up(i, { severity: v })}/>`}
+        ${k.type === "lead" && html`<${Num} label="Added lead time" unit="months" value=${k.severity} min=${1} max=${6} onChange=${v => up(i, { severity: v })}/>`}
+        <${Num} label="Start month" value=${k.start} min=${1} max=${12} onChange=${v => up(i, { start: v })}/>
+        ${k.type !== "exit" && html`<${Num} label="Duration" unit="months" value=${k.duration} min=${1} max=${12} onChange=${v => up(i, { duration: v })}/>`}
+        <button className="btn small" onClick=${() => setS({ [key]: list.filter((_, j) => j !== i) })}>Remove</button>
+      </div>`)}
+      ${!list.length && html`<p className="note">None modeled.</p>`}
+      <button className="btn" onClick=${add}>${kind === "shock" ? "Add demand shock" : "Add supply disruption"}</button>
+      ${kind !== "shock" && html`<p className="note">These are hypothetical. None is an observed event. Supply effects apply when an order is placed, so they reach inventory one lead time later.</p>`}
+    </div>`;
+  }
+
+  function Invalid({ check }) {
+    return html`<${Fragment}>
+      ${check.errors.map(e => html`<div key=${e} className="alert bad" role="alert">! ${e}</div>`)}
+      ${check.warnings.map(e => html`<div key=${e} className="alert warn">! ${e}</div>`)}
+    <//>`;
+  }
+
+  /* ---------------- 02 Planner ---------------- */
+  function Planner({ st, setS, sims, check, resetProfile }) {
+    const s = st.s;
+    const [view, setView] = useState("A");
+    const r = view === "A" ? sims[0] : sims[1];
+    const rp = M.reorderPoint(s);
+    const marks = r.rows.filter(x => x.unmet >= 0.5).slice(0, 1).map(x => ({ i: x.t - 1, label: "first stockout" }));
+    const manualSet = i => v => { const m = Array.from({ length: 12 }, (_, j) => (s.manual || [])[j] || 0); m[i] = v; setS({ manual: m }); };
+    const curve = M.demandCurve(s);
+    const levels = [80, 85, 90, 92, 95, 97, 98, 99, 99.5];
+    const trade = useMemo(() => levels.map(l => ({ l, r: M.simulate(Object.assign({}, s, { service: l, ssMode: "auto" }), st.p, {}) })), [s, st.p]);
+    const Q = s.base * s.review, saw = [];
+    if (s.base > 0) { const d = s.base / 4; const ssv = rp.ss; let lvl = rp.rop + Q * 0.6, pending = [], Lw = Math.round(s.lead * 4);
+      for (let w = 0; w < 32; w++) { pending = pending.map(p => ({ t: p.t - 1, q: p.q })); for (const p of pending) if (p.t <= 0) lvl += p.q; pending = pending.filter(p => p.t > 0);
+        const pos = lvl + pending.reduce((a, p) => a + p.q, 0); if (pos <= rp.rop) { const q = rp.rop + Q - pos; if (Lw === 0) lvl += q; else pending.push({ t: Lw, q }); }
+        saw.push({ lvl: Math.max(0, lvl), rop: rp.rop, ss: ssv }); lvl = Math.max(0, lvl - d); } }
+    return html`<${Fragment}>
+      <${Head} kicker="02 · Operations planning workstation" title="Demand & Inventory Planner">A 12-month scenario on abstract "units". It is not a forecast of any real shortage, and no clinical utilization data is used.<//>
+      <${Invalid} check=${check}/>
+      <div className="workstation">
+        <aside className="controls">
+          <${Panel} title="Baseline assumptions" tags=${[st.mode === "demo" ? "demo" : "assume"]}>
+            <${Num} label="Average monthly demand" unit="units" value=${s.base} min=${100} max=${100000} step=${100} onChange=${v => setS({ base: v })}/>
+            <${Num} label="Starting inventory" unit="units" value=${s.startInv} min=${0} max=${300000} step=${500} onChange=${v => setS({ startInv: v })}/>
+            <${Num} label="Demand trend" unit="% per month" value=${s.growth} min=${-10} max=${10} step=${0.5} onChange=${v => setS({ growth: v })}/>
+            <${Num} label="Demand volatility" unit="CV %" value=${s.cv} min=${0} max=${80} onChange=${v => setS({ cv: v })}/>
+            <${Num} label="Supplier lead time" unit="months" value=${s.lead} min=${0} max=${8} onChange=${v => setS({ lead: v })}/>
+            <${Select} label="Replenishment frequency" value=${String(s.review)} onChange=${v => setS({ review: +v })} options=${[["1", "Every month"], ["2", "Every 2 months"], ["3", "Every 3 months"]]}/>
+            <${Num} label="Supplier fill rate" unit="%" value=${s.fill} min=${40} max=${100} onChange=${v => setS({ fill: v })}/>
+            <${Num} label="Target service level" unit="%" value=${s.service} min=${50} max=${99.9} step=${0.1} onChange=${v => setS({ service: v })}/>
+            <${Num} label="Unit acquisition cost" unit="$" value=${s.unitCost} min=${0} max=${1000} step=${0.1} slider=${false} onChange=${v => setS({ unitCost: v })}/>
+            <${Num} label="Annual holding-cost rate" unit="%" value=${s.holdRate} min=${0} max=${60} onChange=${v => setS({ holdRate: v })}/>
+            <${Num} label="Disruption cost proxy" unit="$ per unmet unit" value=${s.penalty} min=${0} max=${10000} step=${1} slider=${false} onChange=${v => setS({ penalty: v })} hint="An economic placeholder, not a value of patient health."/>
+            <${Select} label="Unmet demand convention" value=${s.convention} onChange=${v => setS({ convention: v })} options=${[["lost", "Lost (not carried forward)"], ["backorder", "Backordered (served later)"]]}/>
+            <button className="btn small" onClick=${resetProfile}>Reset all assumptions</button>
+          <//>
+          <${Panel} title="Demand pattern and shocks" tags=${["assume"]}>
+            <${Num} label="Seasonal amplitude" unit="%" value=${s.seasonAmp} min=${0} max=${60} onChange=${v => setS({ seasonAmp: v })}/>
+            <${Num} label="Seasonal peak month" value=${s.seasonPeak} min=${1} max=${12} onChange=${v => setS({ seasonPeak: v })}/>
+            <${Select} label="Month-to-month variation" value=${s.variation} onChange=${v => setS({ variation: v })} options=${[["none", "Smooth (no random noise)"], ["random", "Seeded random, using volatility"]]}/>
+            ${s.variation === "random" && html`<button className="btn small" onClick=${() => setS({ seed: s.seed + 1 })}>Draw another random path (seed ${s.seed})</button>`}
+            <details><summary>Set your own variation by month</summary><div className="months">${MONTHS.map((m, i) => html`<${Num} key=${m} label=${m} unit="%" slider=${false} value=${(s.manual || [])[i] || 0} min=${-90} max=${200} onChange=${manualSet(i)}/>`)}</div></details>
+            <h4>Demand shocks</h4><${Events} kind="shock" st=${st} setS=${setS}/>
+          <//>
+          <${Panel} title="Supply disruptions" tags=${["assume"]}><${Events} kind="dis" st=${st} setS=${setS}/><//>
+        </aside>
+        <div className="outputs">
+          <div className="seg" role="group" aria-label="Scenario shown">${[["A", "Scenario A: no intervention"], ["B", "Scenario B: intervention"]].map(([k, l]) => html`<button key=${k} aria-pressed=${view === k} onClick=${() => setView(k)}>${l}</button>`)}</div>
+          <div className="stats five">
+            <${Stat} label="First modeled stockout" value=${r.firstStockout ? "M" + r.firstStockout : "None"} sub=${r.firstStockout ? "available < demand" : "No modeled stockout during planning horizon"} tone=${r.firstStockout ? "risk" : "ok"}/>
+            <${Stat} label="Months short" value=${r.stockoutMonths}/>
+            <${Stat} label="Unmet demand" value=${fmt(r.unmet)} sub="units"/>
+            <${Stat} label="Lowest month-end stock" value=${fmt(r.minInv)}/>
+            <${Stat} label="Stock at month 12" value=${fmt(r.endInv)} sub=${view === "B" && st.active.buffer ? "includes reserve" : "units"}/>
+          </div>
+          <${Panel} title="Inventory against demand" tags=${["calc", "assume"]}>
+            <${Chart} title="Inventory and demand by month" labels=${MONTHS} marks=${marks} series=${[{ name: "Available inventory", values: r.rows.map(x => x.available), color: FOREST, width: 2.5 }, { name: "Demand", values: r.rows.map(x => x.demand), color: BURG, dash: "6 4" }, { name: "Ending inventory", values: r.rows.map(x => x.end), color: INK, dash: "2 3" }].concat(view === "B" && st.active.buffer ? [{ name: "Reserve held", values: r.rows.map(x => x.reserve), color: GOLD }] : [])}/>
+          <//>
+          <${Panel} title="Replenishment and unmet demand" tags=${["calc"]}>
+            <${Chart} title="Replenishment and unmet demand by month" labels=${MONTHS} height=${210} bars=${[{ name: "Ordered", values: r.rows.map(x => x.ordered), color: "#A5B3A0" }, { name: "Supply received", values: r.rows.map(x => x.received), color: FOREST }, { name: "Unmet demand", values: r.rows.map(x => x.unmet), color: BURG }]}/>
+          <//>
+          <${Panel} title="Month-by-month reconciliation" tags=${["calc"]} note=${s.convention === "lost" ? "Ending = beginning + cycle receipts + reserve released − demand filled. Unmet demand is lost, so inventory never goes negative." : "Ending = beginning + cycle receipts + reserve released − backlog served − demand filled. Unmet demand joins the backlog."}>
+            <${Table} numeric=${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} head=${["Month", "Forecast", "Demand", "Beginning", "Ordered", "Received", "Released", "Filled", "Unmet", "Backlog", "Ending"]} rowClass=${i => r.rows[i].unmet >= 0.5 ? "short" : ""}
+              rows=${r.rows.map(x => ["M" + x.t + (x.unmet >= 0.5 ? " !" : ""), fmt(x.forecast), fmt(x.demand), fmt(x.begin), fmt(x.ordered), fmt(x.cycleReceived), fmt(x.released), fmt(x.fulfilled + x.servedBack), fmt(x.unmet), fmt(x.backlog), fmt(x.end)])}/>
+          <//>
+          <${Panel} title="Safety stock and reorder point" tags=${["calc"]}>
+            <div className="row">
+              <${Select} label="Safety stock method" value=${s.ssMode} onChange=${v => setS({ ssMode: v })} options=${[["auto", "Calculate from service level"], ["manual", "Enter my own"]]}/>
+              ${s.ssMode === "manual" && html`<${Num} label="Safety stock" unit="units" value=${s.ssManual} min=${0} max=${200000} step=${500} onChange=${v => setS({ ssManual: v })}/>`}
+            </div>
+            <div className="formula">Reorder point = demand during lead time + safety stock<br/>${fmt(rp.rop)} = ${fmt(s.base)} × ${s.lead} + ${fmt(rp.ss)}</div>
+            <p className="note">${s.ssMode === "auto" ? html`Safety stock = z × σ × √L = ${fmt(rp.z, 2)} × ${fmt(s.base * s.cv / 100)} × √${s.lead}. ` : "Safety stock is your manual value. "}Longer lead time raises both terms. More variability or a higher service level raises safety stock. This assumes roughly normal, independent monthly demand and a fixed lead time. The z-value is a cycle service level (chance of no stockout per cycle), which differs from the share of demand filled.</p>
+            <${Chart} title="Illustrative inventory sawtooth with reorder point" labels=${saw.map((_, i) => "W" + (i + 1))} xTitle="Week" height=${200} series=${[{ name: "Inventory level", values: saw.map(x => x.lvl), color: FOREST }, { name: "Reorder point", values: saw.map(x => x.rop), color: BURG, dash: "6 4" }, { name: "Safety stock", values: saw.map(x => x.ss), color: GOLD, dash: "2 3" }]}/>
+            <p className="note">Illustration only: steady demand with continuous review, ordering when inventory position reaches the reorder point. The 12-month projection reviews every ${s.review} month(s) and orders up to lead-time plus review-period demand plus ${fmt(sims[0].ss)} units of safety stock.</p>
+          <//>
+          <${Panel} title="Service level against holding cost" tags=${["calc", "assume"]} note="Each row reruns Scenario A at that target. Holding cost and the disruption proxy are illustrative economic assumptions, not industry values.">
+            <div className="grid two">
+              <div><h4>Holding cost, $</h4><${Chart} title="Holding cost by target service level" labels=${levels.map(l => l + "%")} height=${180} bars=${[{ name: "Holding cost", values: trade.map(t => t.r.costs.holding), color: GOLD }]}/></div>
+              <div><h4>Unmet demand, units</h4><${Chart} title="Unmet demand by target service level" labels=${levels.map(l => l + "%")} height=${180} bars=${[{ name: "Unmet demand", values: trade.map(t => t.r.unmet), color: BURG }]}/></div>
+            </div>
+            <${Table} numeric=${[1, 2, 3, 4]} head=${["Target service", "Safety stock", "Average inventory", "Holding cost", "Unmet demand"]} rows=${trade.map(t => [t.l + "%", fmt(t.r.ss), fmt(t.r.avgInv), money(t.r.costs.holding), fmt(t.r.unmet)])}/>
+          <//>
+        </div>
+      </div>
+      <p className="sr-only">Projected demand: ${curve.join(", ")}</p>
+    <//>`;
+  }
+
+  /* ---------------- 03 Simulator ---------------- */
+  function Suppliers({ list, apis, onChange, dual }) {
+    const up = (i, k, v) => onChange(list.map((x, j) => j === i ? Object.assign({}, x, { [k]: v }) : x));
+    const cell = (i, x, k, min, max, label) => html`<input type="number" className="num" aria-label=${label + " for " + x.name} min=${min} max=${max} value=${x[k]} onChange=${e => { const v = e.target.value === "" ? 0 : +e.target.value; if (v >= min && v <= max) up(i, k, v); }}/>`;
+    const total = M.sum(list.map(x => x.share));
+    return html`<div>
+      <${Table} head=${["Finished-dose supplier", "Share %", "Capacity % of avg demand", "API source"].concat(dual ? ["Extra lead (mo)", "Price premium %", "Ready month"] : []).concat([""])}
+        rows=${list.map((x, i) => [html`<input type="text" aria-label="Supplier name" value=${x.name} onChange=${e => up(i, "name", e.target.value)}/>`, cell(i, x, "share", 0, 100, "Share"), cell(i, x, "capacity", 0, 500, "Capacity"),
+          html`<select aria-label=${"API source for " + x.name} value=${x.api} onChange=${e => up(i, "api", e.target.value)}>${apis.map(a => html`<option key=${a.id} value=${a.id}>${a.name}</option>`)}</select>`]
+          .concat(dual ? [cell(i, x, "leadAdd", 0, 6, "Extra lead"), cell(i, x, "price", -50, 200, "Price premium"), cell(i, x, "readyMonth", 1, 13, "Ready month")] : [])
+          .concat([list.length > 1 ? html`<button className="btn small" onClick=${() => onChange(list.filter((_, j) => j !== i))}>Remove</button>` : ""]))}/>
+      <div className="row"><button className="btn small" disabled=${list.length >= 6} onClick=${() => onChange(list.concat(DEMO.sup("n" + Date.now(), "Hypothetical supplier " + (list.length + 1), 0, 50, apis[0].id, dual ? { readyMonth: 4 } : {})))}>Add supplier</button>
+        <span className=${"mono " + (Math.abs(total - 100) > 0.05 ? "warn-text" : "")}>Shares total ${fmt(total, 1)}%</span></div>
+    </div>`;
+  }
+  function Conc({ title, r, which, apis }) {
+    const shares = which === "api" ? r.apiShares.map(a => ({ label: a.name, value: a.share })) : r.suppliers.map(x => ({ label: x.name, value: x.share }));
+    const v = which === "api" ? r.hhiApi : r.hhiFinished, list = shares.filter(x => x.value > 0), t = M.sum(list.map(x => x.value));
+    return html`<div className="conc"><h4>${title}</h4><div className="hhi">${B.hhiText(v)}<small> HHI</small></div>
+      <${HBars} data=${list.map(x => ({ label: x.label, value: Math.round(1000 * x.value / t) / 10 }))}/>
+      <div className="mono formula-s">${list.map(x => fmt(100 * x.value / t, 1) + "²").join(" + ")} = ${fmt(v)}</div></div>`;
+  }
+
+  function Simulator({ st, set, setS, sims, check, rec }) {
+    const [a, b] = sims, s = st.s, p = st.p, A = st.active;
+    const setP = (k, patch) => set({ p: Object.assign({}, p, { [k]: Object.assign({}, p[k], patch) }) });
+    const toggle = k => set({ active: Object.assign({}, A, { [k]: !A[k] }) });
+    const gated = st.mode === "fda" && !st.hypoOk;
+    const diff = (x, y, f, better) => { const d = y - x; if (Math.abs(d) < 0.5) return "No change"; const pct = Math.abs(x) > 1e-9 ? " (" + (d > 0 ? "+" : "−") + fmt(Math.abs(100 * d / x), 0) + "%)" : ""; return html`<span className=${better ? (better * d > 0 ? "good" : "bad-t") : ""}>${d > 0 ? "▲ +" : "▼ −"}${f(Math.abs(d))}${pct}</span>`; };
+    const stock = r => r.firstStockout ? "Month " + r.firstStockout : "No modeled stockout during planning horizon";
+    const rows = [["First modeled stockout month", stock(a), stock(b), a.firstStockout && b.firstStockout ? (b.firstStockout === a.firstStockout ? "No change" : (b.firstStockout > a.firstStockout ? "▲ " : "▼ ") + Math.abs(b.firstStockout - a.firstStockout) + " months " + (b.firstStockout > a.firstStockout ? "later" : "earlier")) : "n/a"],
+      ["Stockout duration (months)", a.stockoutMonths, b.stockoutMonths, diff(a.stockoutMonths, b.stockoutMonths, fmt, -1)],
+      ["Unmet demand (units)", fmt(a.unmet), fmt(b.unmet), diff(a.unmet, b.unmet, fmt, -1)],
+      ["Modeled service level", fmt(a.service, 1) + "%", fmt(b.service, 1) + "%", (b.service >= a.service ? "+" : "−") + fmt(Math.abs(b.service - a.service), 1) + " points"],
+      ["Average inventory", fmt(a.avgInv), fmt(b.avgInv), diff(a.avgInv, b.avgInv, fmt)],
+      ["Procurement cost", money(a.costs.procurement), money(b.costs.procurement), diff(a.costs.procurement, b.costs.procurement, money, -1)],
+      ["Holding cost", money(a.costs.holding), money(b.costs.holding), diff(a.costs.holding, b.costs.holding, money, -1)],
+      ["Sourcing and qualification", money(a.costs.sourcing), money(b.costs.sourcing), diff(a.costs.sourcing, b.costs.sourcing, money, -1)],
+      ["Disruption cost proxy", money(a.costs.disruption), money(b.costs.disruption), diff(a.costs.disruption, b.costs.disruption, money, -1)],
+      ["Reserve expiry loss", money(a.costs.rotation), money(b.costs.rotation), diff(a.costs.rotation, b.costs.rotation, money, -1)],
+      ["Policy incentive cost", money(a.costs.incentive), money(b.costs.incentive), diff(a.costs.incentive, b.costs.incentive, money, -1)],
+      ["Total modeled system cost", money(a.costs.total), money(b.costs.total), diff(a.costs.total, b.costs.total, money, -1)],
+      ["Finished-dose supplier HHI", B.hhiText(a.hhiFinished), B.hhiText(b.hhiFinished), diff(a.hhiFinished, b.hhiFinished, fmt)],
+      ["API supplier HHI", B.hhiText(a.hhiApi), B.hhiText(b.hhiApi), diff(a.hhiApi, b.hhiApi, fmt)]];
+    const solo = useMemo(() => B.variants(s, p, A), [s, p, A]);
+    const Toggle = ({ k, n, title }) => html`<button className=${"toggle " + (A[k] ? "on" : "")} role="switch" aria-checked=${A[k]} onClick=${() => toggle(k)}><span className="mono">Policy ${n}</span><b>${title}</b><span className="state">${A[k] ? "● Active in Scenario B" : "○ Off"}</span></button>`;
+    const head = html`<${Head} kicker="03 · Policy laboratory" title="Supply Resilience Simulator">Scenario A keeps your supplier structure, lead time and inventory policy. Scenario B adds the interventions you switch on. Both face the same demand and disruptions.<//>`;
+    if (gated) return html`<${Fragment}>${head}<${Panel} title="Insufficient data for this record"><p>FDA records do not include demand, inventory, capacity, costs or market shares. Nothing is filled in automatically for <b>${rec ? rec.generic : "the selected record"}</b>.</p><p>You can run a hypothetical scenario with your current assumptions. It will not describe the real product or its manufacturer.</p><button className="btn primary" onClick=${() => set({ hypoOk: true })}>Use hypothetical assumptions</button><//><//>`;
+    return html`<${Fragment}>${head}
+      <${Invalid} check=${check}/>
+      <div className="toggles"><${Toggle} k="buffer" n="1" title="Buffer inventory reserve"/><${Toggle} k="dual" n="2" title="Dual-sourcing incentive"/><${Toggle} k="contract" n="3" title="Resilience-based contract"/></div>
+      <${Panel} className="compare" title="Scenario A against Scenario B" tags=${["calc", "assume"]}>
+        <div className="ab">
+          ${[["A", "No additional intervention", a], ["B", "Intervention active", b]].map(([k, l, r]) => html`<div key=${k} className=${"ab-col ab-" + k}><div className="kicker">Scenario ${k}</div><h4>${l}</h4><div className="big">${r.firstStockout ? "Short from M" + r.firstStockout : "No stockout"}</div><dl><dt>Unmet</dt><dd>${fmt(r.unmet)}</dd><dt>Service</dt><dd>${fmt(r.service, 1)}%</dd><dt>Total cost</dt><dd>${money(r.costs.total)}</dd></dl></div>`)}
+        </div>
+        <${Chart} title="Ending inventory and unmet demand, A and B" labels=${MONTHS} series=${[{ name: "A inventory incl. reserve", values: a.rows.map(x => x.end + x.reserve), color: INK, dash: "6 4" }, { name: "B inventory incl. reserve", values: b.rows.map(x => x.end + x.reserve), color: FOREST, width: 2.5 }]}/>
+        <${Chart} title="Unmet demand, A and B" labels=${MONTHS} height=${170} bars=${[{ name: "A unmet", values: a.rows.map(x => x.unmet), color: GOLD }, { name: "B unmet", values: b.rows.map(x => x.unmet), color: BURG }]}/>
+        <${Table} numeric=${[1, 2, 3]} head=${["Metric", "Scenario A", "Scenario B", "B vs A"]} rows=${rows}/>
+        <div className="finding"><div className="kicker">What the results say</div>${B.effectiveness(a, b, A, s).map(t => html`<p key=${t}>${t}</p>`)}</div>
+        <h4>Each policy on its own</h4>
+        <${Table} numeric=${[1, 2, 3, 4]} head=${["Run", "Unmet demand", "Service", "Total cost", "Cost excl. disruption proxy"]} rows=${solo.map(([n, r]) => [n, fmt(r.unmet), fmt(r.service, 1) + "%", money(r.costs.total), money(r.costs.total - r.costs.disruption)])}/>
+      <//>
+      <div className="grid three policy-controls">
+        <${Panel} title="Policy 1: reserve settings" tags=${["assume"]} note="A hypothetical reserve, not a recommended stockpile quantity for any medicine.">
+          <${Num} label="Extra coverage" unit="months of demand" value=${p.buffer.months} min=${0} max=${6} step=${0.25} onChange=${v => setP("buffer", { months: v })}/>
+          <${Num} label="Reserve replenishment every" unit="months" value=${p.buffer.freq} min=${1} max=${6} onChange=${v => setP("buffer", { freq: v })}/>
+          <${Num} label="Replenishment lead time" unit="months" value=${p.buffer.lead} min=${0} max=${8} onChange=${v => setP("buffer", { lead: v })}/>
+          <${Num} label="Reserve holding-cost rate" unit="% a year" value=${p.buffer.holdRate} min=${0} max=${60} onChange=${v => setP("buffer", { holdRate: v })}/>
+          <${Num} label="Expiry / rotation loss" unit="% a year" value=${p.buffer.loss} min=${0} max=${60} onChange=${v => setP("buffer", { loss: v })}/>
+          <${Num} label="Release threshold" unit="months of cover" value=${p.buffer.threshold} min=${0.25} max=${1.5} step=${0.05} onChange=${v => setP("buffer", { threshold: v })} hint="Reserve opens when stock covers less than this share of the month's demand."/>
+          <${Select} label="Reserve at month 1" value=${p.buffer.prefilled ? "y" : "n"} onChange=${v => setP("buffer", { prefilled: v === "y" })} options=${[["y", "Already built (purchase is costed)"], ["n", "Must be built during the year"]]}/>
+        <//>
+        <${Panel} title="Policy 2: sourcing settings" tags=${["assume"]} note="Supplier mix is edited below. A second name is not resilience if both depend on one ingredient source, plant or region.">
+          <${Num} label="One-time qualification cost" unit="$" slider=${false} value=${p.dual.qualCost} min=${0} max=${10000000} step=${1000} onChange=${v => setP("dual", { qualCost: v })}/>
+          <${Num} label="Added procurement complexity" unit="$ a month" slider=${false} value=${p.dual.complexity} min=${0} max=${1000000} step=${100} onChange=${v => setP("dual", { complexity: v })}/>
+          <p className="note">Set lead-time difference, capacity limit, price premium and ready month per supplier in the table. Before a source is ready, its share goes to the others. The model does not simulate regional events; model one with a disruption on "All suppliers".</p>
+        <//>
+        <${Panel} title="Policy 3: contract terms" tags=${["assume"]} note="Hypothetical mechanisms informed by policy research. They are not actual government contracts, and the effects are your assumptions.">
+          <${Num} label="Contract duration" unit="months" value=${p.contract.duration} min=${1} max=${12} onChange=${v => setP("contract", { duration: v })}/>
+          <${Num} label="Reliability incentive" unit="% of purchases" value=${p.contract.incentivePct} min=${0} max=${20} step=${0.5} onChange=${v => setP("contract", { incentivePct: v })}/>
+          <${Num} label="Assumed fill-rate gain" unit="points" value=${p.contract.uplift} min=${0} max=${15} step=${0.5} onChange=${v => setP("contract", { uplift: v })}/>
+          <${Num} label="Minimum committed capacity" unit="% of allocation" value=${p.contract.commit} min=${0} max=${200} step=${5} onChange=${v => setP("contract", { commit: v })}/>
+          <${Num} label="Quality-investment incentive" unit="$ a month" slider=${false} value=${p.contract.qualityCost} min=${0} max=${1000000} step=${100} onChange=${v => setP("contract", { qualityCost: v })}/>
+          <${Num} label="Assumed cut in disruption severity" unit="%" value=${p.contract.severityCut} min=${0} max=${100} step=${5} onChange=${v => setP("contract", { severityCut: v })} hint="Applies to capacity cuts and interruptions, not supplier exit."/>
+          <${Num} label="Procurement cost premium" unit="%" value=${p.contract.premium} min=${0} max=${50} step=${0.5} onChange=${v => setP("contract", { premium: v })}/>
+          <${Num} label="Allocation stability" unit="%" value=${p.contract.stability} min=${0} max=${100} step=${5} onChange=${v => setP("contract", { stability: v })} hint="Share of any fill-rate drop the contract protects against."/>
+          <p className="note">The <${Ext} k="task">Task Force report<//> recommends private-sector contracts that support sustainable returns and reward quality, plus a rating of quality management maturity.</p>
+        <//>
+      </div>
+      <${Panel} title="Supplier concentration" tags=${[st.mode === "demo" ? "demo" : "assume", "calc"]} note="Illustrative scenario only. FDA shortage data does not give market shares, and counting manufacturers is not a market HHI. Finished-dose and API suppliers are different levels of the chain. API shares here are derived from the API source each finished-dose supplier is assigned.">
+        <h4>Scenario A supplier structure</h4>
+        <${Suppliers} list=${s.suppliers} apis=${s.apis} onChange=${l => setS({ suppliers: l })}/>
+        <h4>Scenario B structure, used when Policy 2 is on</h4>
+        <${Suppliers} dual list=${p.dual.suppliers} apis=${s.apis} onChange=${l => setP("dual", { suppliers: l })}/>
+        <div className="grid four">
+          <${Conc} title="A · finished dose" r=${a}/><${Conc} title="A · API" r=${a} which="api"/><${Conc} title="B · finished dose" r=${b}/><${Conc} title="B · API" r=${b} which="api"/>
+        </div>
+        <p className="note">HHI = sum of squared percentage shares (maximum 10,000). Example: 60² + 30² + 10² = 4,600. A lower HHI alone does not guarantee fewer shortages.</p>
+      <//>
+      <${Panel} title="Stress applied to both scenarios" tags=${["assume"]}><${Events} kind="dis" st=${st} setS=${setS}/><//>
+    <//>`;
+  }
+
+  window.PAGES = { Overview, Intelligence, Planner, Simulator, Ext, DEMO_RECS, DEMO_META, initial, clone, save, KEY, MONTHS };
+})();
+
+</script>
+<script>
+/* Pages 04 and 05, and the application shell. */
+(function () {
+  "use strict";
+  const { useState, useEffect, useMemo, Fragment } = React;
+  const { html, fmt, money, Tag, Head, Panel, Stat, Num, Table, Chart, HBars, FOREST, BURG, INK } = window.UI;
+  const M = window.MSL, DEMO = window.MSLDEMO, B = window.BRIEF;
+  const { Overview, Intelligence, Planner, Simulator, Ext, DEMO_RECS, DEMO_META, initial, clone, save, KEY, MONTHS } = window.PAGES;
+
+  const Src = ({ keys }) => html`<p className="srcs">Sources: ${keys.map((k, i) => html`<${Fragment} key=${k}>${i ? " · " : ""}<${Ext} k=${k}/><//>`)}</p>`;
+  const Art = ({ n, title, children, keys }) => html`<article className="article" id=${"p" + n}><div className="art-n mono">${n}</div><div><h2>${title}</h2>${children}<${Src} keys=${keys}/></div></article>`;
+
+  function Policy({ st, check }) {
+    const [asp, setAsp] = useState(10);
+    const [pr, setPr] = useState({ margin: 15, cut: 8, floor: 10, sens: 0.6 });
+    const [ful, setFul] = useState([{ amp: 1.0, u: 500 }, { amp: 1.2, u: 300 }, { amp: 0.9, u: 200 }]);
+    const [nadac, setNadac] = useState(1.5);
+    const after = 100 * (1 - (1 - pr.margin / 100) / (1 - pr.cut / 100));
+    const gap = Math.max(0, pr.floor - after);
+    const factor = pr.floor > 0 ? Math.max(0, 1 - pr.sens * gap / pr.floor) : 1;
+    const base = useMemo(() => M.simulate(st.s, st.p, {}), [st.s, st.p]);
+    const press = useMemo(() => M.simulate(Object.assign({}, st.s, { suppliers: st.s.suppliers.map(x => Object.assign({}, x, { capacity: x.capacity * factor })) }), st.p, {}), [st.s, st.p, factor]);
+    const units = M.sum(ful.map(x => x.u)), wamp = units ? M.sum(ful.map(x => x.amp * x.u)) / units : 0, f175 = 1.75 * wamp, fulv = Math.max(f175, nadac);
+    return html`<${Fragment}>
+      <${Head} kicker="04 · Policy publication" title="Policy & Regulatory Analysis">How public payment, oversight and preparedness rules meet supply-chain economics, and where their reach stops. Summaries are simplified; rules are drug- and program-specific and change over time.<//>
+      <${Art} n="A" title="Medicare Part B and Average Sales Price" keys=${["partb", "partbov", "aspfiles", "ylr"]}>
+        <p><b>What ASP measures.</b> A volume-weighted average of a manufacturer's sales prices to U.S. purchasers, net of many discounts and price concessions, with statutory exceptions. Manufacturers report it to CMS quarterly.</p>
+        <p><b>How CMS uses it.</b> For most separately payable Part B drugs the payment limit is generally 106% of ASP. It sets what Medicare pays providers. It is not a ceiling on what a manufacturer may charge, and not a universal price cap.</p>
+        <p><b>Exceptions.</b> Wholesale-acquisition-cost pricing applies where ASP is unavailable (103% of WAC in an initial sales period). Biosimilars receive an add-on based on the reference product's ASP, temporarily 8% for some. Some drugs are bundled into other payments, preventive vaccines use a different basis, and Inflation Reduction Act provisions change some amounts.</p>
+        <p><b>Evidence on shortages.</b> Yurukoglu, Liebman and Ridley found that after a mid-2000s Part B payment reduction, shortages of sterile injectables rose more for drugs with larger Medicare shares and larger price declines. That is evidence about one policy change and one product group, not a rule that any cut causes exit.</p>
+        <div className="lab">
+          <div className="row"><${Num} label="Hypothetical ASP per unit" unit="$" value=${asp} min=${0} max=${1000} step=${0.5} onChange=${setAsp}/><div className="formula">General payment limit: 1.06 × $${fmt(asp, 2)} = $${fmt(asp * 1.06, 2)}</div></div>
+          <h4>Reimbursement-pressure scenario <${Tag} k="assume"/></h4>
+          <p className="note">A hypothetical chain of assumptions: lower expected net revenue → lower margin → if below the manufacturer's required margin, some capacity is withdrawn. Nothing here happens mechanically in the real world.</p>
+          <div className="grid four">
+            <${Num} label="Starting margin" unit="%" value=${pr.margin} min=${0} max=${60} onChange=${v => setPr({ ...pr, margin: v })}/>
+            <${Num} label="Cut in net revenue" unit="%" value=${pr.cut} min=${0} max=${40} onChange=${v => setPr({ ...pr, cut: v })}/>
+            <${Num} label="Required margin" unit="%" value=${pr.floor} min=${0} max=${40} onChange=${v => setPr({ ...pr, floor: v })}/>
+            <${Num} label="Capacity sensitivity" unit="0 = none" value=${pr.sens} min=${0} max=${1} step=${0.05} onChange=${v => setPr({ ...pr, sens: v })}/>
+          </div>
+          <${Table} numeric=${[1, 2]} head=${["Result", "Current assumptions", "With reimbursement pressure"]} rows=${[["Manufacturer margin", fmt(pr.margin, 1) + "%", fmt(after, 1) + "%"], ["Modeled capacity retained", "100%", fmt(100 * factor) + "%"], ["Unmet demand (units)", fmt(base.unmet), fmt(press.unmet)], ["First stockout", base.firstStockout ? "M" + base.firstStockout : "None", press.firstStockout ? "M" + press.firstStockout : "None"]]}/>
+          ${check.errors.length > 0 && html`<p className="alert bad">! Fix the planner inputs before reading these results.</p>`}
+        </div>
+      <//>
+      <${Art} n="B" title="Medicaid Federal Upper Limits" keys=${["ful", "cfr", "pricing"]}>
+        <p><b>Which drugs.</b> FULs apply to qualifying multiple-source drug groups, generally where at least three therapeutically and pharmaceutically equivalent products are available. Not every generic has one.</p>
+        <p><b>How it is calculated.</b> The limit is set at no less than 175% of the utilization-weighted average of the latest monthly Average Manufacturer Prices (AMP). Where that falls below pharmacies' average acquisition cost as measured by NADAC, a higher figure based on NADAC applies.</p>
+        <p><b>Aggregate, with state discretion.</b> A state's total payments for listed drugs must not exceed the limit in aggregate. It can pay more for one drug and less for another within its approved state plan.</p>
+        <p><b>NADAC</b> (National Average Drug Acquisition Cost) is a separate survey-based reference for what retail pharmacies pay. <b>Why this differs from Part B:</b> Medicare Part B is a federal payment to providers keyed to ASP, mostly for administered drugs. Medicaid is a federal-state program whose outpatient pharmacy payment is set by states within federal limits, with a separate rebate program. They are not one system.</p>
+        <div className="lab"><h4>Worked FUL example <${Tag} k="assume"/> <${Tag} k="calc"/></h4>
+          <div className="grid three">${ful.map((x, i) => html`<div key=${i}><${Num} label=${"Product " + (i + 1) + " AMP"} unit="$" slider=${false} value=${x.amp} min=${0} max=${1000} step=${0.05} onChange=${v => setFul(ful.map((y, j) => j === i ? { ...y, amp: v } : y))}/><${Num} label=${"Product " + (i + 1) + " units"} slider=${false} value=${x.u} min=${0} max=${1000000} onChange=${v => setFul(ful.map((y, j) => j === i ? { ...y, u: v } : y))}/></div>`)}</div>
+          <${Num} label="Hypothetical NADAC" unit="$" slider=${false} value=${nadac} min=${0} max=${1000} step=${0.05} onChange=${setNadac}/>
+          <div className="formula">Weighted AMP $${fmt(wamp, 3)} → 175% = $${fmt(f175, 3)} → illustrative FUL $${fmt(fulv, 3)}${nadac > f175 ? " (NADAC exception applies)" : ""}</div></div>
+      <//>
+      <${Art} n="C" title="What FDA oversight can and cannot do" keys=${["role", "faq"]}>
+        <div className="grid two"><div><h4>FDA can</h4><ul><li>Monitor shortages and receive manufacturer notifications of discontinuances and interruptions</li><li>Inspect and enforce manufacturing quality requirements</li><li>Expedite reviews and inspections that help restore supply</li><li>Extend expiration dates where manufacturer data support it</li><li>Seek registered foreign makers who can redirect product</li></ul></div>
+          <div><h4>FDA cannot</h4><ul><li>Require a company to make a drug, or make more of it</li><li>Decide who a company sells to</li><li>Set prices</li><li>Manufacture, stockpile or ship products</li><li>Ensure the continuity of whole industrial supply chains</li></ul></div></div>
+        <p><b>Regulatory delays</b> are one reported reason for shortages: changes to a site, process or supplier can need approval before supply resumes. Manufacturer-reported fields in shortage records are not all independently measured by FDA.</p>
+      <//>
+      <${Art} n="D" title="Drug Shortages Task Force findings" keys=${["task", "taskpdf", "usp"]}>
+        <p>The 2019 report studied 163 drugs that entered shortage from 2013 to 2017. These are historical findings, not current statistics.</p>
+        <${Table} head=${["Root cause", "Matching recommendation"]} rows=${[["Too little incentive to produce less profitable drugs, weakening investment and backup capacity", "Shared understanding of shortage impacts and of contracting practices that may contribute"], ["The market does not recognize or reward mature quality management", "A rating system for facility quality management maturity"], ["Logistical and regulatory challenges make recovery difficult after a disruption", "Sustainable private-sector contracts that support reliable supply"]]}/>
+        <p>About 62% of the studied shortages followed manufacturing or quality problems. A USP report on 2025 data, as summarised by RAPS, still points to low prices, manufacturing complexity, geographic concentration and quality concerns.</p>
+      <//>
+      <${Art} n="E" title="Government intervention: benefits and limits" keys=${["task", "role"]}>
+        <${Table} head=${["Intervention", "Potential benefit", "Limits and unintended consequences"]} rows=${[["Buffer inventory", "Buys time during a disruption", "Higher spending, expiry, obsolescence; does not fix capacity"], ["Dual-sourcing incentives", "Less dependence on one plant or firm", "Qualification cost, market distortion, shared upstream dependency"], ["Resilience contracts", "Rewards reliability and steadies demand", "Premiums, reduced flexibility, dependence on few approved sources"], ["Quality incentives", "Fewer quality-driven interruptions", "Measurement burden; ratings can disadvantage smaller firms"], ["Public-private purchasing partnerships", "Pooled, longer-term commitment", "Governance and administrative complexity; may crowd out other suppliers"], ["Supply-chain transparency", "Earlier warning of shared dependencies", "Reporting cost; confidentiality; data without authority to act"]]}/>
+      <//>
+      <${Art} n="F" title="The Strategic National Stockpile is not a universal drug reserve" keys=${["sns"]}>
+        <p>Federal law directs HHS to maintain stockpiles of drugs, vaccines, devices and supplies for the emergency health security of the United States in a bioterrorist attack or other public health emergency. Contents follow threat-based reviews, and the Secretary decides on deployment.</p>
+        <p>A broader reserve for essential generic medicines, like the one you can model in this lab, is a <b>hypothetical policy</b>. It would need its own rules on which products, how much, who pays, how stock rotates and when it releases. Nothing here implies the current stockpile covers any drug listed in the FDA shortage database.</p>
+      <//>
+    <//>`;
+  }
+
+  function Report({ ctx, sims }) {
+    const { s, p, active, records, mode, check } = ctx;
+    const demo = mode === "demo", [a, b] = sims;
+    const reasons = M.counts(records, r => r.reason || "Not reported").sort((x, y) => y.value - x.value);
+    const statuses = M.counts(records, r => r.status);
+    const sens = useMemo(() => {
+      const run = o => M.simulate(Object.assign({}, s, o), p, {});
+      return [["Demand 20% higher all year", run({ base: s.base * 1.2 })], ["Demand 20% lower all year", run({ base: s.base * 0.8 })], ["Lead time +1 month", run({ lead: s.lead + 1 })], ["Lead time −1 month", run({ lead: Math.max(0, s.lead - 1) })], ["Single supplier, same total capacity", run({ suppliers: [Object.assign({}, s.suppliers[0], { share: 100, capacity: M.sum(s.suppliers.map(x => x.capacity)) })] })]];
+    }, [s, p]);
+    const vs = B.variants(s, p, active), recs = B.recommendations(s, p, active);
+    const H = ({ n, t }) => html`<h2><span className="mono">${n}</span> ${t}</h2>`;
+    return html`<article className="paper">
+      <div className="kicker">Research report</div>
+      <h1>Beyond the Shortage: Demand Planning, Procurement Resilience, and the Role of Public Policy in Pharmaceutical Supply Chains</h1>
+      <p className="lede">How can demand planning, procurement strategy, and public policy reduce vulnerability to essential medicine shortages?</p>
+      <${H} n="I" t="Introduction"/>
+      <p>A medicine shortage is an operational failure with public consequences. Demand can move faster than plans; manufacturing capacity is costly to build; a few facilities or ingredient sources may carry most of the volume; purchasers often buy on price; reimbursement shapes expected revenue; and regulators oversee quality without running production. This project models how those pieces interact and tests which interventions change outcomes under stated assumptions.</p>
+      <p>Objectives: describe recorded shortages, project inventory under demand and supply stress, measure supplier concentration at two levels of the chain, and compare policy options with their costs.</p>
+      <${H} n="II" t="Literature review"/>
+      <h4>Demand planning and inventory</h4>
+      <p>Standard inventory theory links a demand forecast and its variability to safety stock, a reorder point and a service target, and weighs holding cost against shortage cost (Silver, Pyke and Thomas, <i>Inventory and Production Management in Supply Chains</i>). The formulas used here assume stable, roughly normal demand, which is weakest exactly when a shock arrives.</p>
+      <h4>Pharmaceutical supply resilience</h4>
+      <p>Supply-risk research distinguishes recurring variability from rare disruption and treats redundancy, flexibility and visibility as separate remedies (Chopra and Sodhi, <i>MIT Sloan Management Review</i>, 2004; Tang, <i>International Journal of Production Economics</i>, 2006). For medicines, the <${Ext} k="task">Task Force report<//> stresses quality systems and thin incentives, and <${Ext} k="usp">recent USP work<//> highlights geographic concentration of ingredients and their starting materials. Antitrust practice uses HHI to describe concentration (the 2023 U.S. Merger Guidelines treat markets above 1,800 as highly concentrated); that is not a shortage threshold.</p>
+      <h4>Public policy and regulation</h4>
+      <p>FDA monitors and mitigates but cannot compel production (<${Ext} k="role">FDA<//>). Medicare Part B generally pays at 106% of ASP (<${Ext} k="partb">CMS<//>), and Medicaid FULs cap aggregate payment for multiple-source drugs (<${Ext} k="ful">Medicaid.gov<//>). <${Ext} k="ylr">Yurukoglu, Liebman and Ridley (2017)<//> link a Part B reimbursement reduction to more sterile injectable shortages. Government purchasing and reserves are further levers; the existing <${Ext} k="sns">stockpile statute<//> is aimed at public health emergencies.</p>
+      <${H} n="III" t="Case and data context"/>
+      <p>The <${Ext} k="openfda">openFDA Drug Shortages<//> dataset lists shortage and discontinuation entries by product presentation, with names, company, status, dates, a reported reason and availability notes. Much of this is supplied by manufacturers. Status is a snapshot as of the dataset date.</p>
+      <p>It does not include monthly demand, inventory, production capacity, market shares or ingredient sources. It cannot support a demand forecast or a market concentration measure, which is why those inputs are labelled assumptions here.</p>
+      <${H} n="IV" t="Methodology"/>
+      <ul><li><b>Data:</b> JSON or CSV import, field-name mapping, date parsing, exact-duplicate removal, quality flags. You select one record.</li>
+        <li><b>Demand:</b> base × trend × season × shock × variation.</li>
+        <li><b>Inventory:</b> monthly periodic review, order up to forecast demand over lead time plus review period plus safety stock; disruptions act on supplier capacity, fill rate or lead time.</li>
+        <li><b>Safety stock and reorder point:</b> z × σ × √months; reorder point = lead-time demand + safety stock.</li>
+        <li><b>Concentration:</b> HHI from hypothetical finished-dose shares; API shares derived from each supplier's assigned source.</li>
+        <li><b>Policies:</b> reserve, additional source, and reliability contract, run alone and together against the same stress.</li>
+        <li><b>Cost:</b> procurement + holding + sourcing + disruption proxy + reserve expiry + incentives. Ending stock is not credited back, which counts against policies that leave inventory behind.</li></ul>
+      <${H} n="V" t="Findings"/>
+      ${check.errors.length > 0 && html`<p className="alert bad">! The scenario has invalid inputs. Fix them before relying on these findings.</p>`}
+      <p><${Tag} k=${demo ? "demo" : "observed"}/> <${Tag} k="calc"/></p>
+      <p><b>Recorded reasons${demo ? " (fictional demo records)" : ""}:</b> across ${fmt(records.length)} records, the most frequent value is "${reasons[0].label}" (${fmt(100 * reasons[0].value / records.length, 1)}%). ${reasons.find(r => r.label === "Not reported") ? fmt(reasons.find(r => r.label === "Not reported").value) + " record(s) give no reason." : ""}</p>
+      <${HBars} data=${reasons.slice(0, 6)} total=${records.length}/>
+      <p><b>Status:</b> ${statuses.map(x => x.value + " " + x.label.toLowerCase()).join(", ")}. A single snapshot cannot establish a trend.</p>
+      <p><b>Sensitivity of the baseline</b> <${Tag} k="assume"/></p>
+      <${Table} numeric=${[1, 2, 3]} head=${["Change", "First stockout", "Unmet units", "Change in unmet"]} rows=${[["Current baseline", a.firstStockout ? "M" + a.firstStockout : "None", fmt(a.unmet), "0"]].concat(sens.map(([n, r]) => [n, r.firstStockout ? "M" + r.firstStockout : "None", fmt(r.unmet), (r.unmet - a.unmet >= 0 ? "+" : "−") + fmt(Math.abs(r.unmet - a.unmet))]))}/>
+      <p><b>Policy runs</b></p>
+      <${Table} numeric=${[1, 2, 3]} head=${["Run", "Unmet units", "Service", "Total cost"]} rows=${vs.map(([n, r]) => [n, fmt(r.unmet), fmt(r.service, 1) + "%", money(r.costs.total)])}/>
+      <p>Reimbursement-pressure results are explored interactively in Policy analysis, section A; they rest on an assumed capacity response and are not summarised as a finding.</p>
+      <${H} n="VI" t="Policy recommendations"/>
+      <ol>${recs.map(r => html`<li key=${r.key}><b>${r.verdict}.</b> ${r.text} <span className="note">Barrier: ${r.barrier} Risk: ${r.risk}</span></li>`)}</ol>
+      <p>Supported by research rather than by this model: improve visibility into upstream dependencies, reward manufacturing quality, and coordinate regulators, purchasers and manufacturers. Each needs funding and, in places, legal authority that may not exist today.</p>
+      <${H} n="VII" t="Limitations"/>
+      <ul>${["FDA shortage records do not provide complete monthly demand histories.", "API sourcing information may be unavailable.", "Manufacturer market shares may be unavailable.", "Actual production capacity is not necessarily public.", "Reimbursement rules are drug- and program-specific.", "Modeled supplier shares are not verified market data.", "Simulated stockout dates are not actual shortage forecasts.", "Simulated costs are not verified real-world procurement costs.", "The model is deterministic for a given seed, uses monthly steps, treats one product, and does not model buyers hoarding or substitution."].map(x => html`<li key=${x}>${x}</li>`)}</ul>
+      <${H} n="VIII" t="Conclusion"/>
+      <p>Planning and policy work on different parts of the problem. Better forecasts, reorder rules and reserves change how long a buyer can absorb a disruption. Sourcing, contracts, quality incentives and transparency change how likely supply is to fail and how quickly it returns. Holding more inventory alone does neither of the latter, so shortage prevention needs more than a bigger stockroom.</p>
+    </article>`;
+  }
+
+  function Brief({ ctx }) {
+    const { s, p, active, rec, meta, mode } = ctx;
+    const [made, setMade] = useState(null), [msg, setMsg] = useState("");
+    const stamp = JSON.stringify([s, p, active, rec && rec.key, mode]);
+    const stale = made && made.stamp !== stamp;
+    const banner = mode === "demo" ? "ILLUSTRATIVE MODEL - NOT ACTUAL MEDICINE DEMAND, MANUFACTURER CAPACITY, OR PROCUREMENT DATA." : "FDA record fields are observed data. All demand, capacity, share and cost inputs are hypothetical.";
+    const title = "Supply resilience and public policy: " + (rec ? rec.generic : "scenario brief");
+    const generate = () => { if (ctx.check.errors.length) { setMsg("Fix the invalid inputs first: " + ctx.check.errors[0]); return; } setMsg(""); setMade({ stamp, blocks: B.buildBrief(ctx), title, banner, date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) }); };
+    useEffect(() => { if (!made && !ctx.check.errors.length) generate(); }, []);
+    const pdf = async () => {
+      setMsg("");
+      try {
+        if (!window.jspdf) throw new Error("the PDF library did not load");
+        const blob = B.toPDF(made.blocks, made.title, made.banner), filename = "medicine-supply-brief.pdf";
+        if (window.claude && window.claude.use) {
+          const d = await window.claude.use("downloads");
+          if (!d) throw new Error("downloads are not available in this view");
+          await d.save({ filename, data: blob }); setMsg("PDF saved.");
+        } else { const u = URL.createObjectURL(blob), el = document.createElement("a"); el.href = u; el.download = filename; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); setMsg("PDF downloaded."); }
+      } catch (e) { setMsg("The PDF was not saved (" + (e && (e.message || e.code) || "cancelled") + "). Try again, or use Copy text."); }
+    };
+    const copy = async () => {
+      const t = [made.title, made.banner].concat(made.blocks.map(b => b.h ? "\n" + b.h.toUpperCase() : b.p || b.tag || (b.list && b.list.map(x => "- " + x).join("\n")) || (b.table && [b.table.head].concat(b.table.rows).map(r => r.join(" | ")).join("\n")) || (b.links && b.links.map(l => l.join(": ")).join("\n")))).join("\n");
+      try { await navigator.clipboard.writeText(t); setMsg("Brief copied as text."); } catch (e) { setMsg("Copying was blocked by the browser."); }
+    };
+    return html`<${Fragment}>
+      <div className="brief-bar no-print"><button className="btn primary" onClick=${generate}>${made ? "Regenerate from current scenario" : "Generate executive brief"}</button>
+        ${made && html`<button className="btn" disabled=${stale} onClick=${pdf}>Download PDF</button><button className="btn" disabled=${stale} onClick=${copy}>Copy text</button>`}
+        ${made && !window.claude && html`<button className="btn" onClick=${() => window.print()}>Print</button>`}</div>
+      ${stale && html`<div className="alert warn">! The scenario or record changed since this brief was generated. Regenerate it before exporting.</div>`}
+      ${msg && html`<div className="alert warn" role="status">${msg}</div>`}
+      ${made && html`<article className="paper brief">
+        <div className="kicker">Medicine Supply Lab · Policy brief · ${made.date}</div><h1>${made.title}</h1><p className="banner-inline">${made.banner}</p>
+        ${made.blocks.map((b, i) => b.h ? html`<h2 key=${i}>${b.h}</h2>` : b.p ? html`<p key=${i}>${b.p}</p>` : b.tag ? html`<div key=${i} className="blocktag mono">${b.tag}</div>` : b.list ? html`<ul key=${i}>${b.list.map((x, j) => html`<li key=${j}>${x}</li>`)}</ul>` : b.links ? html`<ul key=${i}>${b.links.map(([n, u]) => html`<li key=${u}><a href=${u} target="_blank" rel="noopener noreferrer">${n}</a><br/><span className="mono url">${u}</span></li>`)}</ul>` : html`<${Table} key=${i} head=${b.table.head} rows=${b.table.rows}/>`)}
+      </article>`}
+    <//>`;
+  }
+
+  const NAV = [["overview", "00", "Overview"], ["intelligence", "01", "Shortage Intelligence"], ["planner", "02", "Demand & Inventory"], ["simulator", "03", "Resilience Simulator"], ["policy", "04", "Policy & Regulation"], ["research", "05", "Research Report"], ["brief", "05", "Executive Brief"]];
+  const fromHash = () => { const h = location.hash.slice(1); return NAV.some(n => n[0] === h) ? h : "overview"; };
+
+  function App() {
+    const [st, setSt] = useState(initial);
+    const [fda, setFda] = useState(() => { try { const f = JSON.parse(localStorage.getItem(KEY + "-fda")); return f && f.records && f.records.length ? f : null; } catch (e) { return null; } });
+    const [page, setPage] = useState(fromHash);
+    useEffect(() => { const f = () => { setPage(fromHash()); window.scrollTo(0, 0); }; window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, []);
+    useEffect(() => { save(KEY, st); }, [st]);
+    useEffect(() => { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({ st })); }, [st]);
+    const set = patch => setSt(c => Object.assign({}, c, patch));
+    const setS = patch => setSt(c => Object.assign({}, c, { s: Object.assign({}, c.s, patch) }));
+    const go = k => { setPage(k); try { location.hash = k; } catch (e) {} window.scrollTo(0, 0); };
+
+    const useFda = st.mode === "fda" && fda;
+    const mode = useFda ? "fda" : "demo";
+    const records = useFda ? fda.records : DEMO_RECS, meta = useFda ? fda.meta : DEMO_META;
+    const rec = records.find(r => r.id === st.selected[mode]) || records[0];
+    const view = Object.assign({}, st, { mode });
+    const check = M.validate(st.s, st.p);
+    const sims = useMemo(() => [M.simulate(st.s, st.p, {}), M.simulate(st.s, st.p, st.active)], [st.s, st.p, st.active]);
+    const reset = () => { const prof = DEMO.PROFILES[mode === "demo" && rec ? rec.generic : DEMO_RECS[0].generic]; const s = clone(prof.scenario); set({ s, p: DEMO.policiesFor(s) }); };
+    const switchMode = m => { if (m === "fda" && !fda) { set({ mode: "demo" }); go("intelligence"); return; } set({ mode: m, hypoOk: false }); };
+    const ctx = { s: st.s, p: st.p, active: st.active, rec, meta, mode, records, check };
+    const gatedReport = mode === "fda" && !st.hypoOk && (page === "research" || page === "brief" || page === "planner" || page === "policy");
+    const props = { st: view, set, setS, sims, check, rec, records, meta, fda, setFda, go };
+    const body = gatedReport ? html`<${Panel} title="Hypothetical inputs needed"><p>You are viewing uploaded FDA data. It has no demand, inventory, cost or supplier-share information, so this page needs hypothetical assumptions. They will be labelled as such and will not describe the real product.</p><button className="btn primary" onClick=${() => set({ hypoOk: true })}>Use hypothetical assumptions</button><//>`
+      : page === "intelligence" ? html`<${Intelligence} ...${props}/>`
+      : page === "planner" ? html`<${Planner} ...${props} resetProfile=${reset}/>`
+      : page === "simulator" ? html`<${Simulator} ...${props}/>`
+      : page === "policy" ? html`<${Policy} st=${view} check=${check}/>`
+      : page === "research" ? html`<${Report} ctx=${ctx} sims=${sims}/>`
+      : page === "brief" ? html`<${Brief} ctx=${ctx}/>`
+      : html`<${Overview} go=${go} sims=${sims}/>`;
+    return html`<div className="shell">
+      <nav className="side no-print" aria-label="Sections">
+        <div className="brand">Medicine <br/>Supply Lab</div>
+        <p className="brand-sub">Modeling the intersection of pharmaceutical supply resilience, demand planning, and public policy.</p>
+        <ul>${NAV.map(([k, n, l]) => html`<li key=${k}><a href=${"#" + k} aria-current=${page === k ? "page" : undefined} onClick=${e => { e.preventDefault(); go(k); }}><span className="mono">${n}</span>${l}</a></li>`)}</ul>
+        <div className="mode"><div className="mono">DATA MODE</div>
+          <div className="seg"><button aria-pressed=${mode === "demo"} onClick=${() => switchMode("demo")}>Demonstration</button><button aria-pressed=${mode === "fda"} onClick=${() => switchMode("fda")}>${fda ? "Uploaded FDA" : "Load FDA data"}</button></div>
+          <div className="small">Record: <b>${rec ? rec.generic : "none"}</b></div></div>
+      </nav>
+      <div className="main">
+        <div className="banner" role="note">${mode === "demo" ? "ILLUSTRATIVE MODEL — NOT ACTUAL MEDICINE DEMAND, MANUFACTURER CAPACITY, OR PROCUREMENT DATA." : "FDA RECORDS ARE OBSERVED DATA. EVERY DEMAND, CAPACITY, SHARE AND COST INPUT IS HYPOTHETICAL."}</div>
+        <main>${body}</main>
+        <footer>Educational simulation and portfolio project. Not a clinical decision tool or a procurement system, and no quantity here is a purchasing or stockpiling instruction. <span className="legend-tags"><${Tag} k="observed"/><${Tag} k="calc"/><${Tag} k="assume"/><${Tag} k="demo"/></span></footer>
+      </div>
+    </div>`;
+  }
+
+  class Guard extends React.Component {
+    constructor(p) { super(p); this.state = { e: null }; }
+    static getDerivedStateFromError(e) { return { e }; }
+    render() { return this.state.e ? html`<div className="alert bad" style=${{ margin: 24 }}><p>Something in the saved scenario could not be displayed: ${String(this.state.e.message)}</p><button className="btn" onClick=${() => { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + "-fda"); } catch (x) {} location.reload(); }}>Reset saved data and reload</button></div>` : this.props.children; }
+  }
+  const start = () => ReactDOM.createRoot(document.getElementById("root")).render(html`<${Guard}><${App}/><//>`);
+  if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(d => { window.claude.hot.data = window.claude.hot.data || d; start(); }); else start();
+})();
+
+</script>
 </body>
 </html>
