@@ -4,7 +4,7 @@ Modeling the intersection of pharmaceutical supply resilience, demand planning, 
 
 An educational simulation and portfolio project by Anagha Nagesh. It is not a clinical decision tool or a procurement system.
 
-**Live site:** https://YOUR-USERNAME.github.io/medicine-supply-lab/
+**Live site:** https://anagha-nagesh.github.io/medicine-supply-lab/
 
 ## Research question
 
@@ -60,14 +60,3 @@ How can demand planning, procurement strategy, and public policy reduce vulnerab
     js/pages-policy.js       policy, report, brief and app shell
     tests/model.test.js      model checks
 
-## Run it
-
-Open `index.html` in a browser. There is no build step. An internet connection is needed to load React, htm, jsPDF and JSZip.
-
-To run the tests (requires Node.js):
-
-    node tests/model.test.js
-
-## Credits
-
-Built with AI assistance (Claude).
