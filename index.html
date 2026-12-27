@@ -108,6 +108,7 @@ details summary{cursor:pointer;font-size:12.5px;margin-bottom:8px}
 .paper{max-width:840px;margin:0 auto;background:#fbfaf6;border:1px solid var(--stone);padding:clamp(20px,5vw,60px)}
 .paper>h2{border-top:1px solid var(--ink);padding-top:14px;margin-top:30px}.paper>h2 .mono{color:var(--burg);margin-right:8px}
 .paper li{margin-bottom:6px}
+.refs p{padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}
 .banner-inline{border-top:2px solid var(--burg);border-bottom:2px solid var(--burg);padding:6px 0;font:500 11px var(--mono)}
 .blocktag{color:var(--forest);text-transform:uppercase;margin:10px 0 4px}.url{overflow-wrap:anywhere;color:var(--mute)}
 .brief-bar{display:flex;flex-wrap:wrap;gap:10px;max-width:840px;margin:0 auto 12px}
@@ -1301,6 +1302,8 @@ details summary{cursor:pointer;font-size:12.5px;margin-bottom:8px}
     <//>`;
   }
 
+  const Ref = ({ k, u }) => { const url = u || B.SOURCES[k][1]; return html`<a href=${url} target="_blank" rel="noopener noreferrer">${url}</a>`; };
+
   function Report({ ctx, sims }) {
     const { s, p, active, records, mode, check } = ctx;
     const demo = mode === "demo", [a, b] = sims;
@@ -1314,18 +1317,17 @@ details summary{cursor:pointer;font-size:12.5px;margin-bottom:8px}
     const H = ({ n, t }) => html`<h2><span className="mono">${n}</span> ${t}</h2>`;
     return html`<article className="paper">
       <div className="kicker">Research report</div>
-      <h1>Beyond the Shortage: Demand Planning, Procurement Resilience, and the Role of Public Policy in Pharmaceutical Supply Chains</h1>
+      <h1>Demand Planning, Procurement Resilience, and the Role of Public Policy in Pharmaceutical Supply Chains and Medicine Shortages</h1>
       <p className="lede">How can demand planning, procurement strategy, and public policy reduce vulnerability to essential medicine shortages?</p>
       <${H} n="I" t="Introduction"/>
-      <p>A medicine shortage is an operational failure with public consequences. Demand can move faster than plans; manufacturing capacity is costly to build; a few facilities or ingredient sources may carry most of the volume; purchasers often buy on price; reimbursement shapes expected revenue; and regulators oversee quality without running production. This project models how those pieces interact and tests which interventions change outcomes under stated assumptions.</p>
-      <p>Objectives: describe recorded shortages, project inventory under demand and supply stress, measure supplier concentration at two levels of the chain, and compare policy options with their costs.</p>
+      <p>A medicine shortage is an operational failure with serious public consequences. When demand moves faster than plans, a few facilities or ingredient sources carry most of the supply, and purchasers often buy on price, a shortage can leave patients without medicine that is critical to their health. This project models how these factors interact and tests which interventions change outcomes.</p>
       <${H} n="II" t="Literature review"/>
       <h4>Demand planning and inventory</h4>
-      <p>Standard inventory theory links a demand forecast and its variability to safety stock, a reorder point and a service target, and weighs holding cost against shortage cost (Silver, Pyke and Thomas, <i>Inventory and Production Management in Supply Chains</i>). The formulas used here assume stable, roughly normal demand, which is weakest exactly when a shock arrives.</p>
+      <p>Standard inventory theory links a demand forecast and its variability to safety stock, a reorder point, and a service target, and weighs holding cost against shortage cost (Silver et al., 2017). The formulas used here assume stable demand, an assumption that is weakest exactly when a shock arrives.</p>
       <h4>Pharmaceutical supply resilience</h4>
-      <p>Supply-risk research distinguishes recurring variability from rare disruption and treats redundancy, flexibility and visibility as separate remedies (Chopra and Sodhi, <i>MIT Sloan Management Review</i>, 2004; Tang, <i>International Journal of Production Economics</i>, 2006). For medicines, the <${Ext} k="task">Task Force report<//> stresses quality systems and thin incentives, and <${Ext} k="usp">recent USP work<//> highlights geographic concentration of ingredients and their starting materials. Antitrust practice uses HHI to describe concentration (the 2023 U.S. Merger Guidelines treat markets above 1,800 as highly concentrated); that is not a shortage threshold.</p>
+      <p>Supply-risk research distinguishes recurring risks from rare disruptions (Chopra & Sodhi, 2014) and examines remedies such as redundancy and flexibility (Chopra & Sodhi, 2004; Tang, 2006). For medicines, the FDA's <${Ext} k="task">Task Force report<//> identifies a lack of incentives to produce less profitable drugs, a market that does not reward mature quality management, and logistical and regulatory challenges to recovery as causes of shortages (U.S. Food and Drug Administration [FDA], 2019). Recent <${Ext} k="usp">USP research<//> also highlights the complications arising from the geographic concentration of ingredients and their starting materials (Eglovitch, 2026).</p>
       <h4>Public policy and regulation</h4>
-      <p>FDA monitors and mitigates but cannot compel production (<${Ext} k="role">FDA<//>). Medicare Part B generally pays at 106% of ASP (<${Ext} k="partb">CMS<//>), and Medicaid FULs cap aggregate payment for multiple-source drugs (<${Ext} k="ful">Medicaid.gov<//>). <${Ext} k="ylr">Yurukoglu, Liebman and Ridley (2017)<//> link a Part B reimbursement reduction to more sterile injectable shortages. Government purchasing and reserves are further levers; the existing <${Ext} k="sns">stockpile statute<//> is aimed at public health emergencies.</p>
+      <p>The FDA cannot compel production; it can only monitor and mitigate shortages (FDA, n.d.). Medicare Part B generally pays 106% of the average sales price (ASP) (Centers for Medicare & Medicaid Services [CMS], n.d.), and Medicaid federal upper limits (FULs) cap aggregate payment for multiple-source drugs (Medicaid.gov, n.d.). <${Ext} k="ylr">Yurukoglu et al. (2017)<//> link a Medicare Part B reimbursement reduction to more sterile injectable shortages, demonstrating how public policy levers can affect medication availability.</p>
       <${H} n="III" t="Case and data context"/>
       <p>The <${Ext} k="openfda">openFDA Drug Shortages<//> dataset lists shortage and discontinuation entries by product presentation, with names, company, status, dates, a reported reason and availability notes. Much of this is supplied by manufacturers. Status is a snapshot as of the dataset date.</p>
       <p>It does not include monthly demand, inventory, production capacity, market shares or ingredient sources. It cannot support a demand forecast or a market concentration measure, which is why those inputs are labelled assumptions here.</p>
@@ -1354,7 +1356,20 @@ details summary{cursor:pointer;font-size:12.5px;margin-bottom:8px}
       <${H} n="VII" t="Limitations"/>
       <ul>${["FDA shortage records do not provide complete monthly demand histories.", "API sourcing information may be unavailable.", "Manufacturer market shares may be unavailable.", "Actual production capacity is not necessarily public.", "Reimbursement rules are drug- and program-specific.", "Modeled supplier shares are not verified market data.", "Simulated stockout dates are not actual shortage forecasts.", "Simulated costs are not verified real-world procurement costs.", "The model is deterministic for a given seed, uses monthly steps, treats one product, and does not model buyers hoarding or substitution."].map(x => html`<li key=${x}>${x}</li>`)}</ul>
       <${H} n="VIII" t="Conclusion"/>
-      <p>Planning and policy work on different parts of the problem. Better forecasts, reorder rules and reserves change how long a buyer can absorb a disruption. Sourcing, contracts, quality incentives and transparency change how likely supply is to fail and how quickly it returns. Holding more inventory alone does neither of the latter, so shortage prevention needs more than a bigger stockroom.</p>
+      <p>Planning and policy work together to address medicine shortages. Better forecasts, reorder rules, and reserves can change how long a buyer can absorb the cost of a disruption. Strategic sourcing, contracts, quality incentives, and supply chain transparency change how likely supply is to fail and how quickly it can return. Shortage prevention is more than holding additional inventory; it relies on a combination of smart planning and policy.</p>
+      <h2>References</h2>
+      <div className="refs">
+        <p>Centers for Medicare & Medicaid Services. (n.d.). <i>Part B drugs and biologicals</i>. <${Ref} k="partb"/></p>
+        <p>Chopra, S., & Sodhi, M. S. (2004). Managing risk to avoid supply-chain breakdown. <i>MIT Sloan Management Review, 46</i>(1), 53–61. <${Ref} u="https://sloanreview.mit.edu/article/managing-risk-to-avoid-supplychain-breakdown"/></p>
+        <p>Chopra, S., & Sodhi, M. S. (2014). Reducing the risk of supply chain disruptions. <i>MIT Sloan Management Review, 55</i>(3), 73–80. <${Ref} u="https://openaccess.city.ac.uk/id/eprint/14261/3/2014-ChopraSodhi.pdf"/></p>
+        <p>Eglovitch, J. S. (2026, June 10). <i>USP: Drug shortages declined in 2025 but are lasting longer</i>. Regulatory Affairs Professionals Society. <${Ref} k="usp"/></p>
+        <p>Medicaid.gov. (n.d.). <i>Federal upper limit</i>. <${Ref} k="ful"/></p>
+        <p>Silver, E. A., Pyke, D. F., & Thomas, D. J. (2017). <i>Inventory and production management in supply chains</i> (4th ed.). CRC Press.</p>
+        <p>Tang, C. S. (2006). Perspectives in supply chain risk management. <i>International Journal of Production Economics, 103</i>(2), 451–488. <${Ref} u="https://doi.org/10.1016/j.ijpe.2005.12.006"/></p>
+        <p>U.S. Food and Drug Administration. (n.d.). <i>Supply chain: FDA's role</i>. <${Ref} k="role"/></p>
+        <p>U.S. Food and Drug Administration. (2019). <i>Drug shortages: Root causes and potential solutions</i>. <${Ref} k="task"/></p>
+        <p>Yurukoglu, A., Liebman, E., & Ridley, D. B. (2017). The role of government reimbursement in drug shortages. <i>American Economic Journal: Economic Policy, 9</i>(2), 348–382. <${Ref} k="ylr"/></p>
+      </div>
     </article>`;
   }
 
